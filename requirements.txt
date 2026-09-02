@@ -6,3 +6,4 @@ llama-index-core
 llama-index-llms-groq
 llama-index-embeddings-huggingface
 llama-index-vector-stores-qdrant
+nltk==3.9.1
