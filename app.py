@@ -1,73 +1,152 @@
-import pathlib
-import streamlit as st
-import uuid
 import os
+import pathlib
 import tempfile
-from backend import upsert_documents, query_documents, run_janitor
+import uuid
 
-# --- 1. INITIALIZATION & CLEANUP ---
-# Generate a unique Session ID for the browser tab
-if "session_id" not in st.session_state:
-    st.session_state.session_id = str(uuid.uuid4())
-    st.session_state.messages = []
-    st.session_state.document_uploaded = False
-    
-    # Run the janitor silently once per new session to clean up yesterday's files
+import streamlit as st
+
+from backend import (
+    MAX_FILE_MB,
+    SUPPORTED_EXTENSIONS,
+    answer_question,
+    delete_session_documents,
+    run_janitor,
+    upsert_documents,
+)
+
+st.set_page_config(page_title="SeekAI", page_icon="🔍")
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def janitor_hourly() -> bool:
+    """Retention cleanup runs at most once an hour per server, not on every new tab."""
     run_janitor(max_age_hours=24)
+    return True
 
-st.title("SeekAI")
-st.caption(f"Session ID: {st.session_state.session_id[:8]}...") # Just showing a snippet for debugging
 
-# --- 2. SIDEBAR: FILE UPLOAD ---
+def format_timings(t: dict) -> str:
+    labels = {
+        "condense": "rewrite",
+        "retrieval": "retrieval",
+        "first_token": "first token",
+        "total": "total",
+    }
+    return " · ".join(f"{labels[k]} {t[k]} ms" for k in labels if k in t)
+
+
+def render_sources(sources: list) -> None:
+    if not sources:
+        return
+    with st.expander(f"Sources ({len(sources)})"):
+        for i, s in enumerate(sources, 1):
+            page = f", page {s['page']}" if s.get("page") else ""
+            st.markdown(f"**[{i}] {s['file_name']}{page}** — similarity {s['score']:.2f}")
+            snippet = s["text"][:400] + ("…" if len(s["text"]) > 400 else "")
+            st.caption(snippet)
+
+
+# --- 1. SESSION STATE ----------------------------------------------------------
+if "session_id" not in st.session_state:
+    st.session_state.session_id = str(uuid.uuid4())  # tenant key for Qdrant filtering
+    st.session_state.messages = []
+    st.session_state.indexed = {}  # upload key -> ingestion stats
+
+janitor_hourly()
+
+st.title("SeekAI 🔍")
+st.caption(f"Chat with your documents · Session {st.session_state.session_id[:8]}")
+
+# --- 2. SIDEBAR: UPLOAD --------------------------------------------------------
 with st.sidebar:
-    st.header("Upload Document")
-    uploaded_file = st.file_uploader(
-    "Upload a Document", 
-    type=["pdf", "txt", "docx", "csv", "md", "html", "json", "pptx"]
+    st.header("Your documents")
+    uploaded_files = st.file_uploader(
+        f"Upload documents (max {MAX_FILE_MB} MB each)",
+        type=[e.lstrip(".") for e in SUPPORTED_EXTENSIONS],
+        accept_multiple_files=True,
     )
-    
-    
-    if uploaded_file and not st.session_state.document_uploaded:
-        file_extension = pathlib.Path(uploaded_file.name).suffix
-        with st.spinner("Encrypting and Indexing..."):
-            # Streamlit uploads are stored in RAM. We need to save it to a temporary file 
-            # so LlamaIndex (SimpleDirectoryReader) can read it from the hard drive.
-            with tempfile.NamedTemporaryFile(delete=False, suffix=file_extension) as tmp_file:
-                tmp_file.write(uploaded_file.getbuffer())
-                temp_path = tmp_file.name
-            
-            # Send it to Qdrant using your backend function!
-            upsert_documents(temp_path, st.session_state.session_id)
-            
-            # Delete the temporary file from the local server
-            os.remove(temp_path)
-            
-            st.session_state.document_uploaded = True
-            st.success("Document ready for questioning!")
 
-# --- 3. CHAT INTERFACE ---
-st.header("Ask Questions")
+    for uploaded_file in uploaded_files or []:
+        key = f"{uploaded_file.name}:{uploaded_file.size}"
+        if key in st.session_state.indexed:
+            continue
+        if uploaded_file.size > MAX_FILE_MB * 1024 * 1024:
+            st.error(f"{uploaded_file.name} is larger than {MAX_FILE_MB} MB.")
+            continue
 
-# Display previous chat messages
+        suffix = pathlib.Path(uploaded_file.name).suffix
+        with st.spinner(f"Indexing {uploaded_file.name}..."):
+            # LlamaIndex readers need a real file on disk; write a temp copy.
+            with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+                tmp.write(uploaded_file.getbuffer())
+                temp_path = tmp.name
+            try:
+                stats = upsert_documents(temp_path, st.session_state.session_id, file_name=uploaded_file.name)
+                st.session_state.indexed[key] = stats
+            except ValueError as e:
+                st.error(f"{uploaded_file.name}: {e}")
+            except Exception as e:
+                st.error(f"Could not index {uploaded_file.name}: {e}")
+            finally:
+                os.remove(temp_path)
+
+    if st.session_state.indexed:
+        st.subheader("Indexed")
+        for stats in st.session_state.indexed.values():
+            st.markdown(
+                f"📄 **{stats['file_name']}**  \n"
+                f"<small>{stats['chunks']} chunks · {stats['total_s']} s</small>",
+                unsafe_allow_html=True,
+            )
+        if st.button("Clear my documents", type="secondary"):
+            delete_session_documents(st.session_state.session_id)
+            st.session_state.indexed = {}
+            st.session_state.messages = []
+            st.rerun()
+
+    st.divider()
+    st.caption("Documents are visible only to this session and are deleted automatically after 24 hours.")
+
+# --- 3. CHAT -------------------------------------------------------------------
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        render_sources(message.get("sources", []))
+        if message.get("timings"):
+            st.caption(format_timings(message["timings"]))
 
-# User Input
-if prompt := st.chat_input("What is this document about?"):
-    if not st.session_state.document_uploaded:
+if prompt := st.chat_input("Ask something about your documents..."):
+    if not st.session_state.indexed:
         st.warning("Please upload a document first!")
     else:
-        # 1. Show user's message
+        history = [{"role": m["role"], "content": m["content"]} for m in st.session_state.messages]
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
-        # 2. Get AI response using your backend function!
         with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
-                response = query_documents(prompt, st.session_state.session_id)
-                st.markdown(str(response))
-        
-        # 3. Save AI response to history
-        st.session_state.messages.append({"role": "assistant", "content": str(response)})
+            try:
+                with st.spinner("Searching your documents..."):
+                    result = answer_question(prompt, st.session_state.session_id, history=history, stream=True)
+                if isinstance(result.answer, str):
+                    answer = result.answer
+                    st.markdown(answer)
+                else:
+                    answer = st.write_stream(result.answer)
+                sources = [s.__dict__ for s in result.sources]
+                if answer.strip().startswith("I cannot find the answer"):
+                    sources = []
+                render_sources(sources)
+                st.caption(format_timings(result.timings_ms))
+            except Exception as e:
+                answer, sources = f"Something went wrong while answering: {e}", []
+                st.error(answer)
+                result = None
+
+        st.session_state.messages.append(
+            {
+                "role": "assistant",
+                "content": answer,
+                "sources": sources,
+                "timings": result.timings_ms if result else {},
+            }
+        )

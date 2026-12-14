@@ -1,0 +1,3 @@
+[server]
+# Matches backend.MAX_FILE_MB
+maxUploadSize = 20

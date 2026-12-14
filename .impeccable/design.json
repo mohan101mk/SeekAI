@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T00:00:00Z",
+  "title": "Design System: SeekAI",
+  "extensions": {
+    "colorMeta": {
+      "gallery-green": { "role": "neutral", "displayName": "Gallery Green", "canonical": "#1f3b33", "tonalRamp": ["#0f1d19", "#18302a", "#1f3b33", "#355a4f", "#557a6e", "#7f9e94", "#b4c8c0", "#e4ede9"] },
+      "gallery-green-deep": { "role": "neutral", "displayName": "Gallery Green Deep", "canonical": "#18302a" },
+      "rail-ink": { "role": "neutral", "displayName": "Rail Ink", "canonical": "#e9eeea" },
+      "rail-ink-muted": { "role": "neutral", "displayName": "Rail Ink Muted", "canonical": "#b4c2ba" },
+      "plaster": { "role": "neutral", "displayName": "Cool Plaster", "canonical": "#e4e7e2", "tonalRamp": ["#2b2e2a", "#4a4e48", "#6c716a", "#959a92", "#b9bfb7", "#cdd2cc", "#e4e7e2", "#f3f5f2"] },
+      "plaster-line": { "role": "neutral", "displayName": "Plaster Line", "canonical": "#cdd2cc" },
+      "label-white": { "role": "neutral", "displayName": "Label White", "canonical": "#ffffff" },
+      "ink": { "role": "neutral", "displayName": "Gallery Ink", "canonical": "#16181a", "tonalRamp": ["#16181a", "#2c302e", "#454b44", "#5c635a", "#687066", "#8f968d", "#c3c9c1", "#eef0ec"] },
+      "ink-secondary": { "role": "neutral", "displayName": "Ink Secondary", "canonical": "#454b44" },
+      "ink-tertiary": { "role": "neutral", "displayName": "Ink Tertiary", "canonical": "#5c635a" },
+      "placeholder": { "role": "neutral", "displayName": "Placeholder", "canonical": "#687066" },
+      "ochre": { "role": "primary", "displayName": "Spotlight Ochre", "canonical": "#d9a21b", "tonalRamp": ["#3d2c05", "#6b4d0a", "#9c7211", "#d9a21b", "#e6b136", "#efc96e", "#f6e7c1", "#fcf6e6"] },
+      "ochre-hover": { "role": "primary", "displayName": "Ochre Hover", "canonical": "#e6b136" },
+      "ochre-tint": { "role": "primary", "displayName": "Ochre Tint", "canonical": "#f6e7c1" },
+      "error-red": { "role": "neutral", "displayName": "Error Red", "canonical": "#a3341f" },
+      "error-tint": { "role": "neutral", "displayName": "Error Tint", "canonical": "#f6e1db" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Welcome headline on the empty wall only." },
+      "headline": { "displayName": "Exhibit", "purpose": "The streamed answer, set at exhibit scale, max 46ch." },
+      "headline-long": { "displayName": "Exhibit Long", "purpose": "Long answers, max 64ch." },
+      "wordmark": { "displayName": "Wordmark", "purpose": "SeekAI on the rail." },
+      "title": { "displayName": "Title", "purpose": "Evidence label titles (section or page)." },
+      "body": { "displayName": "Body", "purpose": "Base text, question caption, suggestions, composer." },
+      "body-small": { "displayName": "Body Small", "purpose": "Label excerpts, rail copy, notes." },
+      "label": { "displayName": "Label", "purpose": "Button text, section headings, evidence toggle." },
+      "measure": { "displayName": "Measure", "purpose": "Accession lines, scores, counts, timings. Measured values only." }
+    },
+    "shadows": [
+      { "name": "hung", "value": "0 1px 2px rgba(22, 24, 26, 0.07)", "purpose": "Evidence label at rest; suggestion rows at 0.06." },
+      { "name": "hover-lift", "value": "0 6px 18px rgba(22, 24, 26, 0.09)", "purpose": "Label under the pointer." },
+      { "name": "focused", "value": "0 10px 28px rgba(22, 24, 26, 0.12)", "purpose": "Focused evidence label, paired with translateY(-2px) and the ochre border." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "All state transitions and the label hang-in." },
+      { "name": "hang", "value": "220ms ease-out backwards; opacity 0 -> 1, translateY(6px) -> 0; stagger 0/50/100ms", "purpose": "Evidence labels hanging onto the wall, once." },
+      { "name": "focus-lift", "value": "220ms ease-out on opacity, box-shadow, border-color, transform", "purpose": "Focused label rises; siblings dim to 0.45." },
+      { "name": "control", "value": "140ms ease-out", "purpose": "Buttons, suggestions, composer border." },
+      { "name": "extent", "value": "520ms ease-out scaleX 0 -> 1", "purpose": "Document extent bar growing from the left." },
+      { "name": "caret", "value": "900ms steps(2, start) infinite", "purpose": "Streaming ink caret." },
+      { "name": "reduced-motion", "value": "animation and transition: none", "purpose": "All motion removed; indexing bar becomes a static full bar at 0.6 opacity." }
+    ],
+    "breakpoints": [
+      { "name": "stack", "value": "960px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ochre fill, ink text; one per region (Upload documents, Ask).",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\"><path d=\"M12 19V5\"/><path d=\"M6 11l6-6 6 6\"/></svg>Ask</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 4px; font-family: Archivo, system-ui, sans-serif; font-weight: 700; font-size: 14px; line-height: 1; padding: 11px 16px; cursor: pointer; transition: background-color 140ms cubic-bezier(0.16,1,0.3,1), color 140ms cubic-bezier(0.16,1,0.3,1); } .ds-icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; } .ds-btn-primary { background: #d9a21b; color: #16181a; } .ds-btn-primary:hover { background: #e6b136; } .ds-btn-primary:focus-visible { outline: 2px solid #16181a; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "1.5px ink stroke; inverts to ink on hover. Load sample, Stop.",
+      "html": "<button class=\"ds-btn-ghost\">Load sample</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #16181a; border: 1.5px solid #16181a; border-radius: 4px; font-family: Archivo, system-ui, sans-serif; font-weight: 700; font-size: 14px; line-height: 1; padding: 11px 16px; cursor: pointer; transition: background-color 140ms cubic-bezier(0.16,1,0.3,1), color 140ms cubic-bezier(0.16,1,0.3,1); } .ds-btn-ghost:hover { background: #16181a; color: #e4e7e2; } .ds-btn-ghost:focus-visible { outline: 2px solid #16181a; outline-offset: 2px; }"
+    },
+    {
+      "name": "Evidence Label",
+      "kind": "custom",
+      "refersTo": "evidence-label",
+      "description": "Signature: white wall label with mono accession line, title, similarity hairline and excerpt; focus raises it with a full ochre border.",
+      "html": "<div class=\"ds-wall\"><div class=\"ds-label\" tabindex=\"0\"><span class=\"ds-acc\">01 · handbook.pdf · p. 4</span><span class=\"ds-title\">Leave policy</span><span class=\"ds-score\"><span>0.71</span><span class=\"ds-track\"><i style=\"width:71%\"></i></span></span><span class=\"ds-text\">Employees accrue 1.5 days of paid leave per month of service, up to 18 days per year.</span></div></div>",
+      "css": ".ds-wall { background: #e4e7e2; padding: 24px; } .ds-label { display: block; max-width: 300px; background: #fff; border: 2px solid transparent; border-radius: 2px; padding: 15px 17px 17px; font-family: Archivo, system-ui, sans-serif; color: #16181a; box-shadow: 0 1px 2px rgba(22,24,26,0.07); cursor: pointer; transition: box-shadow 220ms cubic-bezier(0.16,1,0.3,1), border-color 220ms cubic-bezier(0.16,1,0.3,1), transform 220ms cubic-bezier(0.16,1,0.3,1); } .ds-label:hover { box-shadow: 0 6px 18px rgba(22,24,26,0.09); } .ds-label:focus-visible, .ds-label:focus { outline: none; border-color: #d9a21b; box-shadow: 0 10px 28px rgba(22,24,26,0.12); transform: translateY(-2px); } .ds-acc { display: block; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 11.5px; color: #5c635a; letter-spacing: -0.01em; } .ds-title { display: block; font-weight: 700; font-size: 15px; margin: 6px 0 9px; } .ds-score { display: flex; align-items: center; gap: 10px; font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 11.5px; } .ds-track { flex: 1; height: 3px; background: #e4e7e2; } .ds-track i { display: block; height: 100%; background: #16181a; } .ds-text { display: block; font-size: 13.5px; line-height: 1.55; color: #454b44; margin-top: 11px; }"
+    },
+    {
+      "name": "Composer Input",
+      "kind": "input",
+      "refersTo": "composer-input",
+      "description": "White label-stock textarea; focus shifts border to ink, no glow.",
+      "html": "<textarea class=\"ds-composer\" rows=\"1\" placeholder=\"Ask about your documents\"></textarea>",
+      "css": ".ds-composer { width: 100%; resize: none; background: #fff; color: #16181a; border: 1.5px solid #c3c9c1; border-radius: 6px; padding: 14px 16px; font-family: Archivo, system-ui, sans-serif; font-size: 16px; line-height: 1.45; min-height: 52px; transition: border-color 140ms cubic-bezier(0.16,1,0.3,1); } .ds-composer::placeholder { color: #687066; } .ds-composer:focus { outline: none; border-color: #16181a; }"
+    },
+    {
+      "name": "Rail with Document List",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Gallery-green rail: wordmark, document rows with proportional extent bars and mono stats.",
+      "html": "<aside class=\"ds-rail\"><h1 class=\"ds-brand\">SeekAI<span>Answers from your documents, with the evidence.</span></h1><div class=\"ds-doc\"><div class=\"ds-doc-name\">handbook.pdf</div><div class=\"ds-bar\"><i style=\"width:100%\"></i></div><div class=\"ds-meta\">12 pages · 34 chunks · indexed in 2.1 s</div></div><div class=\"ds-doc\"><div class=\"ds-doc-name\">policy.md</div><div class=\"ds-bar\"><i style=\"width:30%\"></i></div><div class=\"ds-meta\">10 chunks · indexed in 0.6 s</div></div></aside>",
+      "css": ".ds-rail { width: 288px; background: #1f3b33; color: #e9eeea; padding: 28px 24px 24px; font-family: Archivo, system-ui, sans-serif; } .ds-brand { font-weight: 800; font-size: 22px; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 28px; } .ds-brand span { display: block; font-weight: 500; font-size: 13px; letter-spacing: 0; color: #b4c2ba; margin-top: 6px; line-height: 1.4; } .ds-doc { padding: 12px 0 13px; border-top: 1px solid rgba(233,238,234,0.16); } .ds-doc-name { font-weight: 600; font-size: 14.5px; } .ds-bar { height: 4px; border-radius: 2px; background: rgba(233,238,234,0.14); margin-top: 8px; overflow: hidden; } .ds-bar i { display: block; height: 100%; border-radius: 2px; background: #e9eeea; } .ds-meta { font-family: 'Spline Sans Mono', ui-monospace, monospace; font-size: 11.5px; color: #b4c2ba; margin-top: 5px; letter-spacing: -0.01em; }"
+    },
+    {
+      "name": "Suggestion Row",
+      "kind": "card",
+      "refersTo": "suggestion-row",
+      "description": "White row on the empty wall; ink border and lift on hover.",
+      "html": "<button class=\"ds-suggest\">How much paid leave do I get?<span>leave policy</span></button>",
+      "css": ".ds-suggest { width: 100%; max-width: 560px; display: flex; justify-content: space-between; align-items: center; gap: 16px; text-align: left; background: #fff; color: #16181a; border: 1px solid transparent; border-radius: 4px; padding: 13px 16px; font-family: Archivo, system-ui, sans-serif; font-size: 15px; font-weight: 500; box-shadow: 0 1px 2px rgba(22,24,26,0.06); cursor: pointer; transition: border-color 140ms cubic-bezier(0.16,1,0.3,1), box-shadow 140ms cubic-bezier(0.16,1,0.3,1); } .ds-suggest:hover { border-color: #16181a; box-shadow: 0 4px 14px rgba(22,24,26,0.08); } .ds-suggest:focus-visible { outline: 2px solid #16181a; outline-offset: 2px; } .ds-suggest span { font-size: 12.5px; color: #5c635a; font-weight: 400; white-space: nowrap; }"
+    },
+    {
+      "name": "Exhibit Answer",
+      "kind": "custom",
+      "refersTo": "headline",
+      "description": "The streamed answer at exhibit scale with the thin ink caret.",
+      "html": "<div class=\"ds-answer\">Employees accrue 1.5 days of paid leave per month, up to 18 days a year.<span class=\"ds-caret\"></span></div>",
+      "css": ".ds-answer { font-family: Archivo, system-ui, sans-serif; font-size: 26px; line-height: 1.42; font-weight: 500; letter-spacing: -0.012em; max-width: 46ch; color: #16181a; } .ds-caret { display: inline-block; width: 2px; height: 0.95em; background: #16181a; vertical-align: -0.1em; margin-left: 3px; animation: ds-blink 900ms steps(2, start) infinite; } @keyframes ds-blink { to { visibility: hidden; } } @media (prefers-reduced-motion: reduce) { .ds-caret { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Gallery Wall Label",
+    "overview": "SeekAI is laid out like a gallery. A painted gallery-green rail runs down the left side, and a cool plaster wall fills the rest of the screen. The answer is the exhibit: it streams at large scale on the bare wall. The evidence hangs beneath it as small white wall labels. Each label carries an accession line (rank, file, page), a title, a measured similarity hairline, and an excerpt. Provenance is the decoration. Nothing on the wall competes with the exhibit except the label the visitor is currently reading.\n\nThe tone is quiet and curatorial. Density is moderate: generous wall gutters (56px), tight label interiors, and a single reserved accent. Ochre is the gallery's one spotlight. It marks the action that moves the visitor forward (upload, ask) and the evidence label in focus. Hierarchy comes from scale and weight within one sans family. A monospaced face appears only where something has been measured.\n\nMotion is sparse and physical. Labels hang onto the wall once, with a short staggered rise. Focusing a label lifts it and dims its neighbours. A thin ink caret shows that the answer is still being written. Reduced motion removes all of it.",
+    "keyCharacteristics": [
+      "Two-material layout: a gallery-green rail beside a plaster wall. Content cards are pure white label stock.",
+      "Ochre is reserved for the primary action, the focused label, and the active drop target. It is never decorative.",
+      "Archivo carries every word. Spline Sans Mono carries only measured values.",
+      "The answer is set at exhibit scale (26px, weight 500), not in a chat bubble.",
+      "Evidence takes the form of ranked white labels with accession lines and similarity hairlines."
+    ],
+    "rules": [
+      { "name": "The One Spotlight Rule", "body": "Ochre marks only the primary action, the focused evidence label and the live drop target, plus its tint for highlighted text. If a second element on screen wants ochre, it does not get it.", "section": "colors" },
+      { "name": "The Label Stock Rule", "body": "White is reserved for things that are read closely or written into: evidence labels, suggestion rows and the composer. Panels, the top bar and the feed stay plaster.", "section": "colors" },
+      { "name": "The Measured Value Rule", "body": "Spline Sans Mono appears only on values the system measured or assigned: counts, scores, milliseconds, ranks and accession lines. Prose, headings and buttons are always Archivo.", "section": "typography" },
+      { "name": "The Scale-and-Weight Rule", "body": "Hierarchy is made with size and weight inside one family. Nothing is set in uppercase, letter-spaced eyebrow styles, or coloured title text.", "section": "typography" },
+      { "name": "The Hung-Not-Floating Rule", "body": "Shadows are diffuse and tinted with gallery ink, never hard-edged or offset. Only white label stock casts them. The rail, top bar and composer are flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do set the answer at exhibit scale (26px, 500) on bare plaster, and step down to 19px only for long answers.",
+      "Do present retrieved evidence as white labels with a mono accession line, a 700 title, a measured similarity hairline and an excerpt.",
+      "Do keep ochre to one primary action per region, the focused label and the live drop target.",
+      "Do use Spline Sans Mono, with tabular numerals, for every count, score, rank and timing.",
+      "Do cast only soft, ink-tinted shadows from white label stock, and let them grow with interaction.",
+      "Do strip all motion under prefers-reduced-motion. The indexing bar then shows as a static full bar at 0.6 opacity."
+    ],
+    "donts": [
+      "Don't use badges, pills, chips or coloured status tags. State is carried by text, weight and the label device.",
+      "Don't add decorative borders or one-sided accent stripes. Hairline dividers, button strokes and the full-perimeter focus border are the only lines.",
+      "Don't put answers in chat bubbles or centre the feed into a message column.",
+      "Don't set prose, headings or buttons in the mono face.",
+      "Don't use hard-edged or offset shadows.",
+      "Don't introduce a second accent hue. Error red appears only on genuine failures."
+    ]
+  }
+}

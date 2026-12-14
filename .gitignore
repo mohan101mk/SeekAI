@@ -19,3 +19,12 @@ __pycache__/
 
 # Logs
 *.log
+# Local Qdrant storage (QDRANT_MODE=local)
+qdrant_data/
+
+# Personal interview notes
+INTERVIEW_PREP.md
+
+# Frontend
+web/node_modules/
+web/dist/
