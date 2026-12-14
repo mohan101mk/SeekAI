@@ -110,8 +110,7 @@ def get_client() -> QdrantClient:
     """
     path = os.getenv("QDRANT_LOCAL_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "qdrant_data"))
     if os.getenv("QDRANT_MODE", "cloud").lower() == "local" or not os.getenv("qdrant_endpoint"):
-        log.info("Using local Qdrant at %s", path)
-        return QdrantClient(path=path)
+        return _open_local(path)
     client = QdrantClient(url=os.getenv("qdrant_endpoint"), api_key=os.getenv("qdrant_api"), timeout=30)
     try:
         client.get_collections()  # fail fast if the cluster is gone or unreachable
@@ -119,7 +118,36 @@ def get_client() -> QdrantClient:
     except Exception as exc:  # deleted/suspended cluster, bad key, network
         log.warning("Qdrant Cloud unreachable (%s); falling back to local Qdrant at %s", type(exc).__name__, path)
         client.close()
-        return QdrantClient(path=path)
+        return _open_local(path)
+
+
+def _open_local(path: str) -> QdrantClient:
+    """
+    Open embedded Qdrant once per process.
+
+    Embedded Qdrant locks its folder, and Streamlit re-imports this module when the
+    code changes (e.g. a redeploy), which would otherwise open a second client on the
+    same folder and fail. The registry lives on the qdrant_client module, which is not
+    re-imported, so a reloaded backend reuses the live client.
+    """
+    import qdrant_client as _qc
+
+    registry = _qc.__dict__.setdefault("_seekai_local_clients", {})
+    if path in registry:
+        return registry[path]
+    try:
+        client = QdrantClient(path=path)
+        log.info("Using local Qdrant at %s", path)
+    except RuntimeError as exc:
+        if "already accessed" not in str(exc):
+            raise
+        # Locked by a client this process can no longer reach (opened before the registry
+        # existed). Start a fresh folder rather than fail every request.
+        alt = f"{path}-{os.getpid()}-{int(time.time())}"
+        log.warning("Qdrant folder %s is locked; using %s instead", path, alt)
+        client = QdrantClient(path=alt)
+    registry[path] = client
+    return client
 
 
 @lru_cache(maxsize=1)
