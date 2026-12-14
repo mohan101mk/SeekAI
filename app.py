@@ -50,6 +50,7 @@ if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())  # tenant key for Qdrant filtering
     st.session_state.messages = []
     st.session_state.indexed = {}  # upload key -> ingestion stats
+    st.session_state.uploader_key = 0  # bumped on "Clear" so the uploader forgets its files
 
 janitor_hourly()
 
@@ -63,6 +64,7 @@ with st.sidebar:
         f"Upload documents (max {MAX_FILE_MB} MB each)",
         type=[e.lstrip(".") for e in SUPPORTED_EXTENSIONS],
         accept_multiple_files=True,
+        key=f"uploader_{st.session_state.get('uploader_key', 0)}",
     )
 
     for uploaded_file in uploaded_files or []:
@@ -101,6 +103,8 @@ with st.sidebar:
             delete_session_documents(st.session_state.session_id)
             st.session_state.indexed = {}
             st.session_state.messages = []
+            # A fresh widget key empties the uploader; otherwise the next rerun re-indexes its files.
+            st.session_state.uploader_key = st.session_state.get("uploader_key", 0) + 1
             st.rerun()
 
     st.divider()
