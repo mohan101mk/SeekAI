@@ -108,11 +108,18 @@ def get_client() -> QdrantClient:
     QDRANT_MODE=local stores vectors on disk (./qdrant_data) - handy for offline
     development and demos. Otherwise the Qdrant Cloud cluster from .env is used.
     """
+    path = os.getenv("QDRANT_LOCAL_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "qdrant_data"))
     if os.getenv("QDRANT_MODE", "cloud").lower() == "local" or not os.getenv("qdrant_endpoint"):
-        path = os.getenv("QDRANT_LOCAL_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "qdrant_data"))
         log.info("Using local Qdrant at %s", path)
         return QdrantClient(path=path)
-    return QdrantClient(url=os.getenv("qdrant_endpoint"), api_key=os.getenv("qdrant_api"), timeout=30)
+    client = QdrantClient(url=os.getenv("qdrant_endpoint"), api_key=os.getenv("qdrant_api"), timeout=30)
+    try:
+        client.get_collections()  # fail fast if the cluster is gone or unreachable
+        return client
+    except Exception as exc:  # deleted/suspended cluster, bad key, network
+        log.warning("Qdrant Cloud unreachable (%s); falling back to local Qdrant at %s", type(exc).__name__, path)
+        client.close()
+        return QdrantClient(path=path)
 
 
 @lru_cache(maxsize=1)
