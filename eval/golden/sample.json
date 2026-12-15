@@ -1,0 +1,219 @@
+{
+  "name": "sample",
+  "corpus": "../corpus/sample.manifest.json",
+  "description": "Smoke test: fictional company handbook (2 chunks). Not a benchmark.",
+  "cases": [
+    {
+      "id": "hb-001",
+      "question": "How many days of paid annual leave do employees get?",
+      "category": "numeric",
+      "must_include": [
+        "24"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "24 days of paid annual leave"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-002",
+      "question": "How many unused leave days can be carried forward?",
+      "category": "numeric",
+      "must_include": [
+        "10"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "Up to 10 unused days"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-003",
+      "question": "When is a medical certificate required for sick leave?",
+      "category": "numeric",
+      "must_include": [
+        "2"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "longer than 2 consecutive days"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-004",
+      "question": "What is the daily meal allowance for international travel?",
+      "category": "numeric",
+      "must_include": [
+        "60"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "USD 60"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-005",
+      "question": "Within how many days must travel expenses be submitted?",
+      "category": "numeric",
+      "must_include": [
+        "30"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "within 30 days of the trip"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-006",
+      "question": "How much is the home office allowance?",
+      "category": "numeric",
+      "must_include": [
+        "25,000"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "home office allowance"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-007",
+      "question": "What is the annual learning budget?",
+      "category": "numeric",
+      "must_include": [
+        "50,000"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "annual learning budget"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-008",
+      "question": "How long must passwords be?",
+      "category": "numeric",
+      "must_include": [
+        "14"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "at least 14 characters"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-009",
+      "question": "When do performance reviews happen?",
+      "category": "fact",
+      "must_include": [
+        "April",
+        "October"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "twice a year, in April and October"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-010",
+      "question": "How many days a week can I work remotely?",
+      "category": "numeric",
+      "must_include": [
+        "3"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "remotely up to 3 days per week"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-011",
+      "question": "What is the parental leave for the primary caregiver?",
+      "category": "numeric",
+      "must_include": [
+        "26"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "26 weeks for the primary caregiver"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-012",
+      "question": "And what about the secondary caregiver?",
+      "category": "follow_up",
+      "history": [
+        {
+          "role": "user",
+          "content": "What is the parental leave for the primary caregiver?"
+        },
+        {
+          "role": "assistant",
+          "content": "The primary caregiver gets 26 weeks of fully paid parental leave."
+        }
+      ],
+      "must_include": [
+        "4"
+      ],
+      "evidence": [
+        {
+          "doc": "handbook",
+          "quote": "4 weeks for the secondary caregiver"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hb-013",
+      "question": "Who won the 2022 FIFA World Cup?",
+      "category": "unanswerable_offtopic",
+      "should_refuse": true,
+      "verified": true
+    },
+    {
+      "id": "hb-014",
+      "question": "What is the company's stock price?",
+      "category": "unanswerable_offtopic",
+      "should_refuse": true,
+      "verified": true
+    },
+    {
+      "id": "hb-015",
+      "question": "How do I bake sourdough bread?",
+      "category": "unanswerable_offtopic",
+      "should_refuse": true,
+      "verified": true
+    }
+  ]
+}

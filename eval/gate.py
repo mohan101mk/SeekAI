@@ -1,0 +1,49 @@
+"""
+Regression gate: fail (exit 1) if an eval report falls below the floors in eval/gate.json.
+
+A floor is checked against the report's point estimate. Floors sit a few points under the
+current numbers, so ordinary noise passes and a real regression (a broken parser, a chunker
+that splits evidence, a retrieval bug) fails the build.
+
+  venv/bin/python eval/gate.py eval/reports/rera_v1-core-v2-retrieval.json
+"""
+
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def main(report_path: str, floors_path: str = os.path.join(HERE, "gate.json")) -> int:
+    with open(report_path, encoding="utf-8") as f:
+        summary = json.load(f)["summary"]
+    with open(floors_path, encoding="utf-8") as f:
+        config = json.load(f)
+    floors = config["floors"]
+
+    failed = 0
+    print(f"Gate: {os.path.basename(report_path)}")
+    for metric, floor in floors.items():
+        m = summary["metrics"].get(metric)
+        value = m and m.get("value")
+        if value is None:
+            print(f"  ?  {metric}: missing from report")
+            failed += 1
+            continue
+        ok = value >= floor
+        failed += not ok
+        print(f"  {'✓' if ok else '✗'}  {metric}: {value * 100:.1f}% (floor {floor * 100:.0f}%)")
+    for stage, cap in config.get("max_failures", {}).items():
+        n = summary["failures"].get(stage, 0)
+        ok = n <= cap
+        failed += not ok
+        print(f"  {'✓' if ok else '✗'}  {stage}: {n} (max {cap})")
+    print("PASS" if not failed else f"FAIL: {failed} check(s) below floor")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    sys.exit(main(*sys.argv[1:]))

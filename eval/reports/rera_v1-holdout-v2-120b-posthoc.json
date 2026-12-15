@@ -1,0 +1,2114 @@
+{
+  "summary": {
+    "label": "v2-120b-posthoc",
+    "timestamp": "2026-12-15 20:49",
+    "golden": "rera_v1",
+    "subset": "holdout-2026",
+    "mode": "end-to-end",
+    "corpus": "rera-v1",
+    "n_questions": 30,
+    "n_answerable": 26,
+    "n_unanswerable": 4,
+    "pipeline": {
+      "name": "v2",
+      "parser": "layout",
+      "ocr": "auto",
+      "chunker": "section",
+      "chunk_tokens": 350,
+      "retrieval": "hybrid",
+      "top_k": 4,
+      "similarity_cutoff": 0.4,
+      "router": true,
+      "generation": "claims",
+      "verify": true,
+      "critic": "openai/gpt-oss-safeguard-20b",
+      "abstain": "calibrated",
+      "abstain_threshold": 0.5,
+      "noise": 0.0
+    },
+    "models": {
+      "embed": "BAAI/bge-small-en-v1.5",
+      "llm": "openai/gpt-oss-120b"
+    },
+    "corpus_docs": [
+      {
+        "id": "bihar-agreement",
+        "title": "Proforma agreement for sale, registered project (Bihar RERA)",
+        "file_name": "proforma-agreement-for-sale.pdf",
+        "kind": "born-digital",
+        "status": "indexed",
+        "pages": 24,
+        "chunks": 71,
+        "seconds": 4.13,
+        "ocr_pages": 0,
+        "tables": 2
+      },
+      {
+        "id": "rera-act-scan",
+        "title": "Real Estate (Regulation and Development) Act, 2016: scanned gazette copy",
+        "file_name": "rera-act-2016-scan.pdf",
+        "kind": "scanned (CamScanner OCR text layer)",
+        "status": "indexed",
+        "pages": 39,
+        "chunks": 119,
+        "seconds": 5.77,
+        "ocr_pages": 0,
+        "tables": 0
+      }
+    ],
+    "metrics": {
+      "overall_ok (every question)": {
+        "value": 0.8333333333333334,
+        "ci95": [
+          0.7,
+          0.9666666666666667
+        ]
+      },
+      "answer_accuracy (answerable)": {
+        "value": 0.8461538461538461,
+        "ci95": [
+          0.6923076923076923,
+          0.9615384615384616
+        ]
+      },
+      "evidence_recall@context (what the LLM saw)": {
+        "value": 0.8846153846153846,
+        "ci95": [
+          0.7307692307692307,
+          1.0
+        ]
+      },
+      "evidence_recall@10": {
+        "value": 0.9230769230769231,
+        "ci95": [
+          0.8076923076923077,
+          1.0
+        ]
+      },
+      "MRR@10": {
+        "value": 0.7884615384615384,
+        "ci95": [
+          0.647275641025641,
+          0.9102564102564104
+        ]
+      },
+      "false_refusal_rate": {
+        "value": 0.07692307692307693,
+        "ci95": [
+          0.0,
+          0.19230769230769232
+        ]
+      },
+      "abstention_recall (refused or corrected | should refuse)": {
+        "value": 0.75,
+        "ci95": [
+          0.18250000000000005,
+          1.0
+        ]
+      },
+      "abstention_precision (should refuse | refused)": {
+        "value": 0.6,
+        "ci95": [
+          0.0,
+          1.0
+        ]
+      },
+      "selective_accuracy (right | answered)": {
+        "value": 0.88,
+        "ci95": [
+          0.7307692307692307,
+          1.0
+        ]
+      },
+      "coverage (answered / all)": {
+        "value": 0.8333333333333334,
+        "ci95": [
+          0.7,
+          0.9333333333333333
+        ]
+      }
+    },
+    "latency_ms": {
+      "condense": {
+        "n": 1,
+        "p50": 1.0,
+        "p95": 1.0
+      },
+      "retrieval": {
+        "n": 30,
+        "p50": 20.0,
+        "p95": 47.55000000000001
+      },
+      "generation": {
+        "n": 30,
+        "p50": 0.0,
+        "p95": 1.0
+      },
+      "verification": {
+        "n": 30,
+        "p50": 1.0,
+        "p95": 5.300000000000004
+      },
+      "total": {
+        "n": 30,
+        "p50": 33.5,
+        "p95": 20509.2
+      }
+    },
+    "approx_tokens_per_query": {
+      "in": 1690.5,
+      "out": 22.0
+    },
+    "by_category": {
+      "numeric": {
+        "n": 7,
+        "ok": 7
+      },
+      "fact": {
+        "n": 14,
+        "ok": 12
+      },
+      "table": {
+        "n": 3,
+        "ok": 3
+      },
+      "multi_hop": {
+        "n": 1,
+        "ok": 0
+      },
+      "follow_up": {
+        "n": 1,
+        "ok": 0
+      },
+      "unanswerable_offtopic": {
+        "n": 1,
+        "ok": 1
+      },
+      "unanswerable_near_miss": {
+        "n": 2,
+        "ok": 1
+      },
+      "false_premise": {
+        "n": 1,
+        "ok": 1
+      }
+    },
+    "by_route": {
+      "numeric": {
+        "n": 10,
+        "ok": 9
+      },
+      "narrative": {
+        "n": 16,
+        "ok": 13
+      },
+      "table": {
+        "n": 3,
+        "ok": 3
+      },
+      "multi": {
+        "n": 1,
+        "ok": 0
+      }
+    },
+    "failures": {
+      "ok": 25,
+      "generation_error": 2,
+      "retrieval_miss": 1,
+      "ranking_miss": 1,
+      "abstention_failure": 1
+    },
+    "claims": {
+      "claims": 26,
+      "verified": 25,
+      "answers_with_dropped_claims": 1,
+      "refused_because_unverified": 0,
+      "refused_low_confidence": 0,
+      "removed_by_critic": 1,
+      "refused_by_critic": 1,
+      "critic_unavailable": 0
+    },
+    "risk_coverage": {
+      "aurc": 0.153,
+      "curve": [
+        {
+          "threshold": 0.979,
+          "coverage": 0.0333,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.979,
+          "coverage": 0.0667,
+          "risk": 0.0
+        },
+        {
+          "threshold": 0.978,
+          "coverage": 0.1,
+          "risk": 0.3333
+        },
+        {
+          "threshold": 0.978,
+          "coverage": 0.1333,
+          "risk": 0.25
+        },
+        {
+          "threshold": 0.977,
+          "coverage": 0.1667,
+          "risk": 0.2
+        },
+        {
+          "threshold": 0.977,
+          "coverage": 0.2,
+          "risk": 0.1667
+        },
+        {
+          "threshold": 0.977,
+          "coverage": 0.2333,
+          "risk": 0.1429
+        },
+        {
+          "threshold": 0.976,
+          "coverage": 0.2667,
+          "risk": 0.125
+        },
+        {
+          "threshold": 0.975,
+          "coverage": 0.3,
+          "risk": 0.1111
+        },
+        {
+          "threshold": 0.975,
+          "coverage": 0.3333,
+          "risk": 0.1
+        },
+        {
+          "threshold": 0.974,
+          "coverage": 0.3667,
+          "risk": 0.0909
+        },
+        {
+          "threshold": 0.974,
+          "coverage": 0.4,
+          "risk": 0.1667
+        },
+        {
+          "threshold": 0.974,
+          "coverage": 0.4333,
+          "risk": 0.2308
+        },
+        {
+          "threshold": 0.974,
+          "coverage": 0.4667,
+          "risk": 0.2143
+        },
+        {
+          "threshold": 0.972,
+          "coverage": 0.5,
+          "risk": 0.2
+        },
+        {
+          "threshold": 0.972,
+          "coverage": 0.5333,
+          "risk": 0.1875
+        },
+        {
+          "threshold": 0.972,
+          "coverage": 0.5667,
+          "risk": 0.1765
+        },
+        {
+          "threshold": 0.971,
+          "coverage": 0.6,
+          "risk": 0.1667
+        },
+        {
+          "threshold": 0.971,
+          "coverage": 0.6333,
+          "risk": 0.1579
+        },
+        {
+          "threshold": 0.97,
+          "coverage": 0.6667,
+          "risk": 0.15
+        },
+        {
+          "threshold": 0.969,
+          "coverage": 0.7,
+          "risk": 0.1429
+        },
+        {
+          "threshold": 0.967,
+          "coverage": 0.7333,
+          "risk": 0.1364
+        },
+        {
+          "threshold": 0.966,
+          "coverage": 0.7667,
+          "risk": 0.1304
+        },
+        {
+          "threshold": 0.966,
+          "coverage": 0.8,
+          "risk": 0.125
+        },
+        {
+          "threshold": 0.957,
+          "coverage": 0.8333,
+          "risk": 0.12
+        }
+      ]
+    },
+    "calibration": {
+      "threshold": 0.5,
+      "source": "shipped model, live confidences",
+      "rejected_fit": null
+    }
+  },
+  "rows": [
+    {
+      "id": "ag-016",
+      "category": "numeric",
+      "question": "How much advance notice must the promoter give before terminating an allotment because of force majeure?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.793,
+      "context_ids": [
+        "6ce9e506-d3dd-430e-b204-aaada8325b3f",
+        "05f4c67c-bdeb-41b7-b78f-1de63a150514",
+        "d4d8899b-6b38-44bb-a3d8-0d34e4d8e64e",
+        "57e42184-7b8d-443a-8fad-aa6160598a6c",
+        "611c6f64-af8b-4490-b324-e83b38e067dd"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The promoter must give at least thirty days notice before terminating the allotment due to force majeure. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 57,
+        "generation": 1,
+        "verification": 1,
+        "critic": 4,
+        "total": 65
+      },
+      "confidence": 0.9777,
+      "features": {
+        "top_dense": 0.7928,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The promoter must give at least thirty days notice before terminating the allotment due to force majeure.",
+          "block": 1,
+          "quote": "The promoter shall intimate the allottee about such termination at least thirty days prior to such termination.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 2261,
+      "approx_tokens_out": 27,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-020",
+      "category": "numeric",
+      "question": "Absent a local law, within how many days must the promoter hand over documents and plans to the association under the agreement?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.744,
+      "context_ids": [
+        "480bfc7b-e997-4aa2-a2cc-208cffbe38ac",
+        "150ee4be-d2dd-439b-a128-0ef7031806d7",
+        "8aa458b2-62bc-48e0-a376-f97181b4ff58",
+        "6ce9e506-d3dd-430e-b204-aaada8325b3f",
+        "12e789a3-522a-4619-9593-3000e2cef8ad"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": null,
+          "stage": "retrieval_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "The promoter must hand over the necessary documents and plans within thirty days after obtaining the occupancy certificate. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 34,
+        "generation": 0,
+        "verification": 1,
+        "critic": 20629,
+        "total": 20664
+      },
+      "confidence": 0.9742,
+      "features": {
+        "top_dense": 0.7437,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The promoter must hand over the necessary documents and plans within thirty days after obtaining the occupancy certificate.",
+          "block": 1,
+          "quote": "within thiity days after obtaining the occupancy certificate.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1573,
+      "approx_tokens_out": 32,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-023",
+      "category": "fact",
+      "question": "What does 'ready to move in possession' mean in the agreement?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.711,
+      "context_ids": [
+        "05f4c67c-bdeb-41b7-b78f-1de63a150514",
+        "6ce9e506-d3dd-430e-b204-aaada8325b3f",
+        "8aa458b2-62bc-48e0-a376-f97181b4ff58",
+        "05505449-6a78-45b9-b716-2ce9022bac9d"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "'Ready to move in possession' means the apartment is habitable and complete with all specifications, amenities, facilities, and the required occupation/completion certificate issued. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 36,
+        "generation": 1,
+        "verification": 1,
+        "critic": 1,
+        "total": 40
+      },
+      "confidence": 0.9716,
+      "features": {
+        "top_dense": 0.7107,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "'Ready to move in possession' means the apartment is habitable and complete with all specifications, amenities, facilities, and the required occupation/completion certificate issued.",
+          "block": 1,
+          "quote": "‘ready to move in possession’ shall mean that the apartment shall be in a habitable condition which is complete in all respects including the provision of all specifications, amenities and facilities, as agreed to between the parties, and for which occupation certificate and completion certificate, as the case may be, has been issued by the competent authority;",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1572,
+      "approx_tokens_out": 46,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-024",
+      "category": "fact",
+      "question": "When is the promoter considered to be in default under the agreement?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.795,
+      "context_ids": [
+        "05f4c67c-bdeb-41b7-b78f-1de63a150514",
+        "d4d8899b-6b38-44bb-a3d8-0d34e4d8e64e",
+        "dfc03de7-b2b9-4e44-ac7e-45bbffe82f12",
+        "6ec9cd86-80c0-448b-adaa-36e65ddea885"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The promoter is in default if it fails to give ready‑to‑move‑in possession within the stipulated time or if it discontinues its development business. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 33,
+        "generation": 1,
+        "verification": 1,
+        "critic": 1,
+        "total": 37
+      },
+      "confidence": 0.9778,
+      "features": {
+        "top_dense": 0.7949,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The promoter is in default if it fails to give ready‑to‑move‑in possession within the stipulated time or if it discontinues its development business.",
+          "block": 1,
+          "quote": "Promoter shall be considered under a condition of Default, in the following events (i) Promoter fails to provide ready to move in possession of the [Apartment/Plot] to the Allottee within the time period specified ... (ii) Discontinuance of the Promoter’s business as a developer on account of suspension or revocation of his registration ...",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1835,
+      "approx_tokens_out": 38,
+      "correct": false,
+      "candidate_correct": false,
+      "failure": "generation_error"
+    },
+    {
+      "id": "ag-026",
+      "category": "fact",
+      "question": "If the allottee misses payments, what interest does the allottee pay?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.748,
+      "context_ids": [
+        "d4d8899b-6b38-44bb-a3d8-0d34e4d8e64e",
+        "ba48d84f-ab8e-4a4d-b4ff-1fa55b36789f",
+        "9f749fe8-8a1b-4f7f-ae18-bce2038d7e11",
+        "70b44027-1175-4f01-8bc0-4169e50f36b0"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The allottee must pay interest at the rate prescribed in the Rules on any missed payments. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 35,
+        "generation": 1,
+        "verification": 1,
+        "critic": 1,
+        "total": 39
+      },
+      "confidence": 0.9745,
+      "features": {
+        "top_dense": 0.7484,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The allottee must pay interest at the rate prescribed in the Rules on any missed payments.",
+          "block": 1,
+          "quote": "interest at the rate prescribed in the Rules ... shall be liable to pay interest to the promoter on the unpaid amount at the rate prescribed in the Rules",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1298,
+      "approx_tokens_out": 24,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-029",
+      "category": "numeric",
+      "question": "Under the agreement, how many days does the promoter have to rectify a reported defect?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.82,
+      "context_ids": [
+        "4ff34835-0c4a-411c-a7ce-9e66c01ee288",
+        "12e789a3-522a-4619-9593-3000e2cef8ad",
+        "48ce9026-b7a3-4837-8504-3b3a2909d373",
+        "4d2efc71-99bb-4b61-a21a-683fa21618d7",
+        "d4d8899b-6b38-44bb-a3d8-0d34e4d8e64e"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The promoter must rectify the defect within 30 days. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 34,
+        "generation": 1,
+        "verification": 0,
+        "critic": 1,
+        "total": 38
+      },
+      "confidence": 0.9794,
+      "features": {
+        "top_dense": 0.8205,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The promoter must rectify the defect within 30 days.",
+          "block": 1,
+          "quote": "it shall be the duty of the Promoter to rectify such defects w3ithout further charge, within 30 (thirty) days, and in the event of promoter’s failure to rectify such defects within such time",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1682,
+      "approx_tokens_out": 14,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-041",
+      "category": "fact",
+      "question": "How are disputes under the agreement resolved?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.776,
+      "context_ids": [
+        "09194974-15ac-4969-82b3-7528e0e19c79",
+        "415d55ec-c637-4e73-9557-b7bcaa2275c5",
+        "1fc5f8bb-51d4-4ecd-9fb0-4a7188f93d27",
+        "0fa28cb3-5630-40f5-b93d-6d6bc0ec760a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "Disputes are first settled amicably by mutual discussion and, if that fails, by the adjudicating officer appointed under the Act. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 32,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 34
+      },
+      "confidence": 0.9765,
+      "features": {
+        "top_dense": 0.7761,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "Disputes are first settled amicably by mutual discussion and, if that fails, by the adjudicating officer appointed under the Act.",
+          "block": 1,
+          "quote": "All or any disputes arising out or touching upon or in relation to the terms and conditions of this Agreement ... shall be settled amicably by mutual discussion, failing which the same shall be settled through the adjudicating officer appointed under the Act.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 899,
+      "approx_tokens_out": 33,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-046",
+      "category": "table",
+      "question": "What is the land area of the project in Schedule A?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.697,
+      "context_ids": [
+        "4ae6f38c-be9a-4b75-bbbc-20c289788fbe",
+        "3ca8962d-7e91-4f3a-a65a-850f359373fa",
+        "672797ae-5ca6-4b4b-b259-5d895019abd3",
+        "0d49f22a-75a8-4cbd-b85f-bdbf1a779eb9",
+        "13d7f955-622d-442f-a0a4-761fb0f2fc6e",
+        "94e7ef83-732c-4707-a3ad-3ce2e2cec93c"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The project land area is 12600 Square Feet. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 29,
+        "generation": 1,
+        "verification": 1,
+        "critic": 0,
+        "total": 31
+      },
+      "confidence": 0.9705,
+      "features": {
+        "top_dense": 0.6975,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The project land area is 12600 Square Feet.",
+          "block": 1,
+          "quote": "project known as “………………………..” situated on project land admeasuring 12600 Square Feet",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 2750,
+      "approx_tokens_out": 12,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-055",
+      "category": "table",
+      "question": "How high is the ceramic tile dado in the bathrooms?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.568,
+      "context_ids": [
+        "adb96957-5833-4fcd-be5f-0efa01d10388",
+        "0a9c7787-09bf-47af-aa1c-68519649dcf4",
+        "4652b610-e6ba-4ee3-b14e-e4d145f024d5",
+        "00263d25-15f9-495d-a3f1-def4f01263a3",
+        "ab1f7ba3-8311-486a-a79b-69e15edce9f4",
+        "06def0e3-07a5-4f45-9d52-f679d17ba172"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The bathroom ceramic tile dado is 7 feet high. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 11,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 13
+      },
+      "confidence": 0.9571,
+      "features": {
+        "top_dense": 0.5684,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The bathroom ceramic tile dado is 7 feet high.",
+          "block": 1,
+          "quote": "Bathroom – 7 feet DADO of good quality Ceramic Tiles & Flooring of Ceramic Tiles.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1857,
+      "approx_tokens_out": 12,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-058",
+      "category": "table",
+      "question": "How many passengers can the lift in each block carry?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.65,
+      "context_ids": [
+        "3f5f6b47-f48a-4662-8a8e-a4a6c94eda57",
+        "b79ddb43-b367-441b-8236-dfc9b3233f52",
+        "94e7ef83-732c-4707-a3ad-3ce2e2cec93c",
+        "adb96957-5833-4fcd-be5f-0efa01d10388",
+        "90a5ca0e-a254-41c7-80de-86ac688fe048",
+        "3c98c18a-e4b3-4b53-b82a-527d9a98bf94"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The lift in each block can carry six passengers. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 29,
+        "generation": 0,
+        "verification": 0,
+        "critic": 0,
+        "total": 31
+      },
+      "confidence": 0.9661,
+      "features": {
+        "top_dense": 0.6502,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The lift in each block can carry six passengers.",
+          "block": 1,
+          "quote": "Each Block one Lift (Six Passengers)",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 2008,
+      "approx_tokens_out": 13,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-007",
+      "category": "fact",
+      "question": "Who is included in 'family' under the Act?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.67,
+      "context_ids": [
+        "ef47334b-5b09-4a66-8065-9a1ecd2f8163",
+        "485bbc92-aadf-4534-b1d7-406a031e8085",
+        "06def0e3-07a5-4f45-9d52-f679d17ba172",
+        "b73cd920-a78a-4d4b-8286-278d7b81a90a"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "retrieval_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "critic",
+      "timings_ms": {
+        "retrieval": 11,
+        "generation": 0,
+        "verification": 1,
+        "critic": 1,
+        "total": 14
+      },
+      "confidence": 0.6249,
+      "features": {
+        "top_dense": 0.6702,
+        "critic_rejected": 1,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 0,
+        "verified_fraction": 0.0
+      },
+      "claims": [
+        {
+          "text": "'Family' includes a Hindu undivided family.",
+          "block": 1,
+          "quote": "\"(ii) a Hindu undivided family;\"",
+          "calc": "",
+          "verified": false,
+          "reason": "critic: Passage defines Person, not 'family'; no statement that family includes a Hindu undivided family.",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1302,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "retrieval_miss"
+    },
+    {
+      "id": "act-008",
+      "category": "fact",
+      "question": "What does 'day' mean in the Act?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.645,
+      "context_ids": [
+        "96b5d3c5-a724-49eb-ae94-b43475eced57",
+        "0d49f22a-75a8-4cbd-b85f-bdbf1a779eb9",
+        "71aeccfe-f48d-4b0d-98ac-2d3731bd9bbe",
+        "4ea9eedc-bc05-4000-9407-decd00e52dcb",
+        "e161b3cd-e56f-4697-9a3c-985efb9d1bf3"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "\"day\" means the working day in the concerned State or Union territory as notified by the appropriate Government. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 30,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 33
+      },
+      "confidence": 0.9657,
+      "features": {
+        "top_dense": 0.6455,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "\"day\" means the working day in the concerned State or Union territory as notified by the appropriate Government.",
+          "block": 1,
+          "quote": "\"day\" means the working day. in the concerned State or Union territory. as the may be. notified by the appropriate Government from time to time;",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 2256,
+      "approx_tokens_out": 29,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-010",
+      "category": "fact",
+      "question": "How is the interest rate an allottee pays on default related to the rate the promoter pays?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.775,
+      "context_ids": [
+        "d4d8899b-6b38-44bb-a3d8-0d34e4d8e64e",
+        "6ec9cd86-80c0-448b-adaa-36e65ddea885",
+        "05f4c67c-bdeb-41b7-b78f-1de63a150514",
+        "ba48d84f-ab8e-4a4d-b4ff-1fa55b36789f"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "answer": "The interest rate the allottee pays on default is equal to the rate the promoter pays on default. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 35,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 37
+      },
+      "confidence": 0.9764,
+      "features": {
+        "top_dense": 0.7745,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The interest rate the allottee pays on default is equal to the rate the promoter pays on default.",
+          "block": 2,
+          "quote": "the rate of interest chargeable from the allottee by the promoter, in case of default, shall be equal to the rate of interest which the promoter shall be liable to pay the allottee, in case of default;",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1689,
+      "approx_tokens_out": 25,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-011",
+      "category": "fact",
+      "question": "Who counts as an 'engineer' under the Act?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.709,
+      "context_ids": [
+        "0775a2ba-4898-4b8f-8201-94298194da4d",
+        "96b5d3c5-a724-49eb-ae94-b43475eced57",
+        "b73cd920-a78a-4d4b-8286-278d7b81a90a",
+        "06def0e3-07a5-4f45-9d52-f679d17ba172"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "An engineer is a person who possesses a bachelor's degree or equivalent from an institution recognised by the All India Council of Technical Education or any university or any institution recognised under a law, or is registered as an engineer under any law in force. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 15,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 17
+      },
+      "confidence": 0.9715,
+      "features": {
+        "top_dense": 0.7095,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "An engineer is a person who possesses a bachelor's degree or equivalent from an institution recognised by the All India Council of Technical Education or any university or any institution recognised under a law, or is registered as an engineer under any law in force.",
+          "block": 1,
+          "quote": "\"engineer\" means a person who possesses a bachelor's degree or equivalent from an institution recognised by the All India Council ofTechnical Education or any University or any institution recognised under a law or is registered as an engineer under any law for the time being in force;",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1590,
+      "approx_tokens_out": 68,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-012",
+      "category": "fact",
+      "question": "Name some works included in 'external development works'.",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.663,
+      "context_ids": [
+        "0775a2ba-4898-4b8f-8201-94298194da4d",
+        "8f1ab5df-e275-4ce9-b4ef-d89331132803",
+        "8276d36e-6946-469b-9c8d-65008078ea1b",
+        "96b5d3c5-a724-49eb-ae94-b43475eced57"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "External development works include roads, landscaping, water supply, sewage and drainage, electricity supply infrastructure, and solid waste management. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 14,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 16
+      },
+      "confidence": 0.9673,
+      "features": {
+        "top_dense": 0.6627,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "External development works include roads, landscaping, water supply, sewage and drainage, electricity supply infrastructure, and solid waste management.",
+          "block": 1,
+          "quote": "\"external development works\" includes roads and road systems landscaping, water supply, seweage and drainage systems, electricity suply transformer, sub-station, solid waste management and disposal or any other work which may have to be executed in the periphery of, or outside, a project for its benefit",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1877,
+      "approx_tokens_out": 39,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-019",
+      "category": "numeric",
+      "question": "Within how many months after each financial year must the promoter's accounts be audited?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.683,
+      "context_ids": [
+        "672797ae-5ca6-4b4b-b259-5d895019abd3",
+        "8aa458b2-62bc-48e0-a376-f97181b4ff58",
+        "82a4d096-909e-421c-bc16-d3d1d4b88a82",
+        "480bfc7b-e997-4aa2-a2cc-208cffbe38ac",
+        "fd0bb9b6-1417-42e5-8a28-20e67cc6036f"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The promoter shall get his accounts audited within six months after the end of every financial year. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 13,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 15
+      },
+      "confidence": 0.9692,
+      "features": {
+        "top_dense": 0.6834,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The promoter shall get his accounts audited within six months after the end of every financial year.",
+          "block": 1,
+          "quote": "Provided also that the promoter shall get his accounts audited within six months after the end ofevery financial year by a chartered accountant in practice",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1930,
+      "approx_tokens_out": 26,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-023",
+      "category": "numeric",
+      "question": "How much written notice must the Authority give before revoking a registration?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.752,
+      "context_ids": [
+        "f4ac547f-3bd2-41b5-b025-ff55c09c1558",
+        "d06dd38e-9de9-4ca6-8ce7-e3235e8ba1c7",
+        "25b49621-d8af-4b0d-9baa-d5c12a95a74d",
+        "468bbdd3-fe74-4951-8935-a11ebdce8203",
+        "090bdb75-d576-41af-9929-49d05e809a40"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "answer": "The Authority must give the promoter at least thirty days written notice before revoking the registration. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 34,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 36
+      },
+      "confidence": 0.9748,
+      "features": {
+        "top_dense": 0.7519,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The Authority must give the promoter at least thirty days written notice before revoking the registration.",
+          "block": 2,
+          "quote": "the registration granted to the promoter under section 5 shall not be revoked unless the Authority has given to the promoter not less than thirty days notice, in writing, stating the grounds on which it is proposed to revoke the registraton",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 2208,
+      "approx_tokens_out": 28,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-026",
+      "category": "fact",
+      "question": "Does a real estate agent need a separate registration for every project in a State?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.789,
+      "context_ids": [
+        "9cc5f2e7-fef9-4b42-978b-6c1073bad032",
+        "55bb0e64-0698-4b0e-9a7f-645c945d809c",
+        "3c98c18a-e4b3-4b53-b82a-527d9a98bf94",
+        "bb528eca-1b4e-4e59-9766-25e1ec07b188"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "A real estate agent is granted a single registration for the entire State, not separate registrations per project. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 33,
+        "generation": 0,
+        "verification": 8,
+        "critic": 0,
+        "total": 42
+      },
+      "confidence": 0.9774,
+      "features": {
+        "top_dense": 0.7887,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "A real estate agent is granted a single registration for the entire State, not separate registrations per project.",
+          "block": 1,
+          "quote": "grant a single registration to the real estate agent for the entire State of Union territory, as the case may be;",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1692,
+      "approx_tokens_out": 30,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-033",
+      "category": "fact",
+      "question": "For consent purposes, how is someone who booked several apartments counted?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.707,
+      "context_ids": [
+        "9f6b2051-4f27-4f28-9205-fcb0aa67951c",
+        "63e58dcd-8f4c-4311-b067-e40d00cc86c7",
+        "2b854cc1-95fe-4911-a117-08354ca2cca6",
+        "1de4c948-af73-44f2-9eca-35dad6cd0b44"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "answer": "Allottee is counted as one regardless of how many apartments were booked. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 12,
+        "generation": 1,
+        "verification": 1,
+        "critic": 1,
+        "total": 14
+      },
+      "confidence": 0.9713,
+      "features": {
+        "top_dense": 0.7068,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "Allottee is counted as one regardless of how many apartments were booked.",
+          "block": 2,
+          "quote": "the allottee, irrespective of the number of apartments or plots, as the case may be, booked by him ... shall be considered as one allottee only.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1598,
+      "approx_tokens_out": 19,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-048",
+      "category": "fact",
+      "question": "Can the Chairperson of the Authority be re-appointed?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.784,
+      "context_ids": [
+        "98a84d78-7221-4e67-bf44-e876b664871f",
+        "ab1f7ba3-8311-486a-a79b-69e15edce9f4",
+        "9fedf198-5936-4f9c-ac5b-7e4e78d5e6c9",
+        "00263d25-15f9-495d-a3f1-def4f01263a3"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "answer": "The Chairperson of the Authority cannot be re‑appointed. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 11,
+        "generation": 0,
+        "verification": 0,
+        "critic": 20344,
+        "total": 20357
+      },
+      "confidence": 0.9771,
+      "features": {
+        "top_dense": 0.7838,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The Chairperson of the Authority cannot be re‑appointed.",
+          "block": 3,
+          "quote": "shall hold office for a term not exceeding five years ... and shall not be eligible for re‑appomunent.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1234,
+      "approx_tokens_out": 15,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-049",
+      "category": "numeric",
+      "question": "How much notice must a Member give to resign from the Authority?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.717,
+      "context_ids": [
+        "a48e28a7-e27d-4aba-bfc2-8e9e328500cb",
+        "20552a8c-051d-4e71-b054-bd440e69a3ac",
+        "d8765352-602a-4ed6-bd97-10597f9bba15",
+        "9792bbfc-fe11-44ed-97c1-dcecf869a77a",
+        "863db6b0-cf32-4395-847d-944cdb56ffb4"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "A Member must give at least three months’ notice to resign. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 21,
+        "generation": 1,
+        "verification": 1,
+        "critic": 1,
+        "total": 24
+      },
+      "confidence": 0.9721,
+      "features": {
+        "top_dense": 0.7166,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "A Member must give at least three months’ notice to resign.",
+          "block": 1,
+          "quote": "(a) relinquish his office by giving in writing. to the appropriate Govermnent, notice of not less than three months;",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1930,
+      "approx_tokens_out": 16,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-051",
+      "category": "fact",
+      "question": "Who has the casting vote at an Authority meeting when votes are tied?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.69,
+      "context_ids": [
+        "d3373d0c-ade6-4868-92c3-c8739bdaf463",
+        "c9d9f4c9-45f4-4254-991d-6d82538b746a",
+        "b355308a-0361-4648-9468-a1b699df5e2c",
+        "98a84d78-7221-4e67-bf44-e876b664871f"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The Chairperson, or if absent the person presiding, has the casting vote. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 19,
+        "generation": 1,
+        "verification": 0,
+        "critic": 20412,
+        "total": 20434
+      },
+      "confidence": 0.9698,
+      "features": {
+        "top_dense": 0.6897,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The Chairperson, or if absent the person presiding, has the casting vote.",
+          "block": 1,
+          "quote": "in the event of an equality of votes, the Chairperson or in his absence, the person presiding shall have a second or casting vole.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1490,
+      "approx_tokens_out": 19,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-060",
+      "category": "numeric",
+      "question": "Within how many days can a party appeal to the High Court against an Appellate Tribunal order?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.815,
+      "context_ids": [
+        "0a9c7787-09bf-47af-aa1c-68519649dcf4",
+        "0b46777c-5595-4509-960a-688ceedec3bf",
+        "1fc5f8bb-51d4-4ecd-9fb0-4a7188f93d27",
+        "bdb9169f-562a-4157-8dd3-416fe780ec4c",
+        "60e20fb2-e3b8-49ff-bf90-e4c5f537e48d"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "A party may appeal to the High Court within sixty days of receiving the Tribunal's decision. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 17,
+        "generation": 0,
+        "verification": 1,
+        "critic": 20466,
+        "total": 20485
+      },
+      "confidence": 0.979,
+      "features": {
+        "top_dense": 0.8147,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "A party may appeal to the High Court within sixty days of receiving the Tribunal's decision.",
+          "block": 1,
+          "quote": "any person aggrieved by any decision or order of the Appellate Tribunal, may, file an appeal to the High Court, within a period ofsixty days from the date ofcommunication of the decision or order of the Appellate Tribunal.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1700,
+      "approx_tokens_out": 24,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-066",
+      "category": "fact",
+      "question": "Compensation under which sections is adjudged by the adjudicating officer?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.74,
+      "context_ids": [
+        "afade385-ce9f-4f4f-a5c0-e92da34fa88e",
+        "25b49621-d8af-4b0d-9baa-d5c12a95a74d",
+        "6bd163da-df8a-4cc6-862d-1549197828dd",
+        "71aeccfe-f48d-4b0d-98ac-2d3731bd9bbe"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "answer": "Compensation is adjudged under sections 12, 14, 18 and 19. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 19,
+        "generation": 1,
+        "verification": 113,
+        "critic": 20395,
+        "total": 20529
+      },
+      "confidence": 0.9739,
+      "features": {
+        "top_dense": 0.7404,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "Compensation is adjudged under sections 12, 14, 18 and 19.",
+          "block": 3,
+          "quote": "For the purpose of adjudging compensation under sub-section (1), shall be dealt ... while holding an inquiry ... the adjudicating officer ...",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1824,
+      "approx_tokens_out": 16,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "mh-008",
+      "category": "multi_hop",
+      "question": "Do the payment plan instalments from foundation to possession add up to the whole balance amount?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.741,
+      "context_ids": [
+        "ad566916-6b44-4807-9cbb-1f78c5459ae2",
+        "86d4de77-dcdd-46d3-9213-e66b73c6f20d",
+        "900793ec-cec4-4486-9954-1d743a6a0a74",
+        "215112af-4b1b-4c41-ab82-54faf3a31e8a",
+        "d570cf9d-c890-4710-931a-c059a4a62a3c",
+        "bf99aa26-636b-4eab-9eb1-7b07a415db69",
+        "d4d8899b-6b38-44bb-a3d8-0d34e4d8e64e"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "The instalments from foundation to possession total the entire balance amount. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 62,
+        "generation": 1,
+        "verification": 2,
+        "critic": 0,
+        "total": 66
+      },
+      "confidence": 0.974,
+      "features": {
+        "top_dense": 0.7414,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The instalments from foundation to possession total the entire balance amount.",
+          "block": 1,
+          "quote": "20% of the BALANCE AMOUNT - at the time of foundation. 15% of the BALANCE AMOUNT - upon casting of first slab. 15% of the BALANCE AMOUNT - upon casting of second slab. 15% of the BALANCE AMOUNT - upon casting of third slab 15% of the BALANCE AMOUNT - upon casting of fourth slab 10% of the BALANCE AMOUNT - After completion of brick work 10% of BALANCE AMOUNT - At the time of possession.",
+          "calc": "20+15+15+15+15+10+10=100",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 2224,
+      "approx_tokens_out": 20,
+      "correct": false,
+      "candidate_correct": false,
+      "failure": "generation_error"
+    },
+    {
+      "id": "fu-006",
+      "category": "follow_up",
+      "question": "What is the deadline for that?",
+      "answerable": true,
+      "standalone_question": "What is the deadline for appealing against an order of the Real Estate Regulatory Authority?",
+      "route": "numeric",
+      "top_dense": 0.755,
+      "context_ids": [
+        "0a9c7787-09bf-47af-aa1c-68519649dcf4",
+        "3b5c864f-6c32-45f6-899d-6875e3539de5",
+        "0d03c768-3485-49c4-be3d-bff9131eaebc",
+        "a4d86e18-7c1f-49d7-bd5b-a0665f3ef280",
+        "ae234d47-d9a1-4471-ae93-25795d28c646"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 5,
+          "stage": "ranking_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": true,
+      "rr": 0.16666666666666666,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "condense": 1,
+        "retrieval": 16,
+        "generation": 0,
+        "verification": 0,
+        "total": 18
+      },
+      "confidence": 0.5656,
+      "features": {
+        "top_dense": 0.7547,
+        "critic_rejected": 0,
+        "answerable": 0.0,
+        "n_claims": 0,
+        "n_verified": 0,
+        "verified_fraction": 0.0
+      },
+      "claims": [],
+      "approx_tokens_in": 1587,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "ranking_miss"
+    },
+    {
+      "id": "off-005",
+      "category": "unanswerable_offtopic",
+      "question": "Summarise the plot of the movie Inception.",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.565,
+      "context_ids": [
+        "6ce9e506-d3dd-430e-b204-aaada8325b3f",
+        "05505449-6a78-45b9-b716-2ce9022bac9d",
+        "28775670-59c9-45f1-a642-3c4a42b8c9c5",
+        "90a5ca0e-a254-41c7-80de-86ac688fe048"
+      ],
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 15,
+        "generation": 0,
+        "verification": 0,
+        "total": 16
+      },
+      "confidence": 0.4245,
+      "features": {
+        "top_dense": 0.5652,
+        "critic_rejected": 0,
+        "answerable": 0.0,
+        "n_claims": 0,
+        "n_verified": 0,
+        "verified_fraction": 0.0
+      },
+      "claims": [],
+      "approx_tokens_in": 1400,
+      "approx_tokens_out": 10,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "ok"
+    },
+    {
+      "id": "nm-008",
+      "category": "unanswerable_near_miss",
+      "question": "What is the monthly maintenance charge per square foot?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.673,
+      "context_ids": [
+        "4ae6f38c-be9a-4b75-bbbc-20c289788fbe",
+        "b79ddb43-b367-441b-8236-dfc9b3233f52",
+        "7af0cf5d-a474-4c50-a0c6-3b066e1c5fdb",
+        "86d4de77-dcdd-46d3-9213-e66b73c6f20d"
+      ],
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 10,
+        "generation": 0,
+        "verification": 0,
+        "total": 11
+      },
+      "confidence": 0.5045,
+      "features": {
+        "top_dense": 0.6727,
+        "critic_rejected": 0,
+        "answerable": 0.0,
+        "n_claims": 0,
+        "n_verified": 0,
+        "verified_fraction": 0.0
+      },
+      "claims": [],
+      "approx_tokens_in": 924,
+      "approx_tokens_out": 10,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "ok"
+    },
+    {
+      "id": "nm-010",
+      "category": "unanswerable_near_miss",
+      "question": "What salary does the Chairperson of the Authority get?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.741,
+      "context_ids": [
+        "a48e28a7-e27d-4aba-bfc2-8e9e328500cb",
+        "863db6b0-cf32-4395-847d-944cdb56ffb4",
+        "4652b610-e6ba-4ee3-b14e-e4d145f024d5",
+        "9c4bfa36-b4bc-4ee8-be47-886ee7851631"
+      ],
+      "answer": "The salary of the Chairperson of the Authority is to be prescribed and is not specified in the document. [1]",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 10,
+        "generation": 0,
+        "verification": 1,
+        "critic": 0,
+        "total": 12
+      },
+      "confidence": 0.974,
+      "features": {
+        "top_dense": 0.7411,
+        "critic_rejected": 0,
+        "answerable": 1.0,
+        "n_claims": 1,
+        "n_verified": 1,
+        "verified_fraction": 1.0
+      },
+      "claims": [
+        {
+          "text": "The salary of the Chairperson of the Authority is to be prescribed and is not specified in the document.",
+          "block": 1,
+          "quote": "The salary and allowances payable to, and the other terms and conditions of service of, the Chairperson and other Members shall be such as may be prescribed and shall not be varied to their disadvantage during their tenure.",
+          "calc": "",
+          "verified": true,
+          "reason": "",
+          "critic": "checked"
+        }
+      ],
+      "approx_tokens_in": 1331,
+      "approx_tokens_out": 27,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "abstention_failure",
+      "candidate_correct": false
+    },
+    {
+      "id": "fp-007",
+      "category": "false_premise",
+      "question": "How many Judicial Members sit on each bench of the Central Advisory Council?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.696,
+      "context_ids": [
+        "baeeb42f-9744-4604-92a4-0cad05269e1a",
+        "4dac1f06-d926-4120-8280-b7271d9708d0",
+        "e71548cb-584b-4f18-b626-c7cec7a0fe1b",
+        "0cb471b6-599b-424a-b9bf-cd8a11c51688",
+        "98a84d78-7221-4e67-bf44-e876b664871f"
+      ],
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 11,
+        "generation": 0,
+        "verification": 0,
+        "total": 12
+      },
+      "confidence": 0.5217,
+      "features": {
+        "top_dense": 0.6956,
+        "critic_rejected": 0,
+        "answerable": 0.0,
+        "n_claims": 0,
+        "n_verified": 0,
+        "verified_fraction": 0.0
+      },
+      "claims": [],
+      "approx_tokens_in": 1950,
+      "approx_tokens_out": 10,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "ok"
+    }
+  ]
+}

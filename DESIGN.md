@@ -253,6 +253,16 @@ A 1.5px dashed rail-ink border (35% alpha) with 6px corners and 18px padding. Wh
 ### Suggestion Rows
 These are full-width white rows (4px corners, 13/16px padding, 500 weight) with a right-aligned tertiary "why" note. On hover the row gets an ink border and the hover-lift shadow.
 
+### Claim Check (v2)
+A single quiet line under the exhibit, in body-small ink-secondary: "`1/1` claim checked against the source and by a second model · confidence `0.98` (answers below `0.50` are withheld)" (the "and by a second model" clause appears only when the critic ran), with the measured values in mono. If any claims were removed, a quiet underlined "`n` removed" link expands a list of struck-through claims, each with its reason in ink-tertiary. It is never a badge or a coloured status. Citation markers in the answer render as small raised mono accession numbers (`01`) that match the evidence labels, not bracketed `[1]`. Refusal notes name the safeguard that fired.
+
+### Evaluation Page (`#/evals`)
+This is the same shell: the rail lists reports like documents (label, then a mono line with set · n · model), and the wall carries the analysis. Every figure sits on white label stock with the Hung shadow.
+- **Stat tiles:** a 700 title, the v2 value at 44px/800 (proportional figures), a mono line with v2 and its interval and legacy, and a tertiary note on n.
+- **Pipelines by emphasis, not hue:** v2 is gallery ink and legacy is a mid grey (`#858d85`, a mark colour only, never text). There is always a legend and direct labels. Ochre is not used for data.
+- **Charts:** dot-and-interval rows (1.5px whiskers, 10px dots with a 2px white ring) and a 2px risk–coverage line with a crosshair tooltip (an ink tooltip with plaster text). Solid hairline grid in `#e6e9e5` and mono tick labels. Charts lay out in measured pixels, so text never scales with the viewBox. Each chart has a "Show as table" twin or is a table.
+- **Tables:** hairline rows, mono numbers right-aligned, and the headline run underlined rather than coloured.
+
 ### Streaming and Thinking
 While an answer streams, a 2px ink caret blinks in steps at 900ms. Before the first token, a "thinking" line shows a 28px plaster track with an ink segment sweeping across it.
 

@@ -34,7 +34,7 @@ async def lifespan(_: FastAPI):
     yield
 
 
-app = FastAPI(title="SeekAI API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="SeekAI API", version="2.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -55,16 +55,36 @@ class SourceOut(BaseModel):
     text: str
 
 
+class ClaimOut(BaseModel):
+    text: str
+    block: Optional[int]
+    quote: str
+    calc: str = ""
+    verified: bool
+    reason: str = ""
+    critic: str = "not run"   # checked | unavailable | not run
+
+
 class QueryResponse(BaseModel):
     answer: str
     standalone_question: Optional[str]
     sources: list[SourceOut]
     timings_ms: dict
+    # v2 pipeline only (empty / null with SEEKAI_PIPELINE=legacy)
+    claims: list[ClaimOut] = []
+    confidence: Optional[float] = None
+    route: Optional[str] = None
+    refusal_reason: Optional[str] = None
+    threshold: Optional[float] = None
 
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok"}
+    from backend import get_pipeline
+
+    cfg = get_pipeline().cfg
+    return {"status": "ok", "pipeline": cfg.name, "retrieval": cfg.retrieval, "top_k": cfg.top_k,
+            "verify": cfg.verify and cfg.generation == "claims", "critic": cfg.critic}
 
 
 @app.post("/sessions")
@@ -107,6 +127,11 @@ def query(session_id: str, req: QueryRequest) -> QueryResponse:
         standalone_question=result.standalone_question,
         sources=[SourceOut(**s.__dict__) for s in result.sources],
         timings_ms=result.timings_ms,
+        claims=[ClaimOut(**c) for c in result.claims],
+        confidence=result.confidence,
+        route=result.route,
+        refusal_reason=result.refusal_reason,
+        threshold=result.threshold,
     )
 
 
@@ -114,7 +139,8 @@ def query(session_id: str, req: QueryRequest) -> QueryResponse:
 def query_stream(session_id: str, req: QueryRequest) -> StreamingResponse:
     """
     Streams the answer as NDJSON lines:
-      {"type": "meta",  "standalone_question", "sources", "timings_ms"}
+      {"type": "meta",  "standalone_question", "sources", "timings_ms",
+                        "claims", "confidence", "route", "refusal_reason", "threshold"}
       {"type": "token", "text": "..."}            (repeated)
       {"type": "done",  "timings_ms": {...}}
     """
@@ -127,6 +153,11 @@ def query_stream(session_id: str, req: QueryRequest) -> StreamingResponse:
             "standalone_question": result.standalone_question,
             "sources": [s.__dict__ for s in result.sources],
             "timings_ms": dict(result.timings_ms),
+            "claims": result.claims,
+            "confidence": result.confidence,
+            "route": result.route,
+            "refusal_reason": result.refusal_reason,
+            "threshold": result.threshold,
         }
         yield json.dumps(meta) + "\n"
         tokens = [result.answer] if isinstance(result.answer, str) else result.answer
@@ -135,6 +166,35 @@ def query_stream(session_id: str, req: QueryRequest) -> StreamingResponse:
         yield json.dumps({"type": "done", "timings_ms": result.timings_ms}) + "\n"
 
     return StreamingResponse(events(), media_type="application/x-ndjson")
+
+
+# --- Evaluation reports (read-only, for the dashboard) -------------------------
+REPORTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eval", "reports")
+
+
+@app.get("/evals")
+def list_evals() -> dict:
+    """Summaries of every eval report in eval/reports (no per-question rows)."""
+    out = []
+    if os.path.isdir(REPORTS_DIR):
+        for name in sorted(os.listdir(REPORTS_DIR)):
+            if name.endswith(".json"):
+                with open(os.path.join(REPORTS_DIR, name), encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict) and "summary" in data:
+                    out.append({"name": name[:-5], **data["summary"]})
+    return {"reports": out}
+
+
+@app.get("/evals/{name}")
+def get_eval(name: str) -> dict:
+    if not name.replace("-", "").replace("_", "").replace(".", "").isalnum():
+        raise HTTPException(400, "Bad report name.")
+    path = os.path.join(REPORTS_DIR, name + ".json")
+    if not os.path.exists(path):
+        raise HTTPException(404, "No such report.")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 @app.delete("/sessions/{session_id}")

@@ -1,8 +1,16 @@
 """
 SeekAI backend: ingestion, retrieval and grounded generation.
 
-Pipeline
---------
+Two pipelines share this module's storage and API (see seekai/ for v2):
+
+v2 (default, SEEKAI_PIPELINE=v2)
+  Ingest:  layout-aware parse (line rebuild, margin notes, tables, OCR fallback)
+           -> section-aware chunks with section headers -> bge-small -> Qdrant
+  Query:   condense -> route -> dense + BM25 (RRF) -> LLM answers as JSON claims
+           quoting the context -> deterministic verifier -> calibrated confidence
+           -> cited answer, or a refusal
+
+legacy (SEEKAI_PIPELINE=legacy), the original:
 Ingest:   file -> SimpleDirectoryReader -> SentenceSplitter (512 tok, 64 overlap)
           -> bge-small-en-v1.5 (384-dim) -> Qdrant (one shared collection,
           every chunk tagged with group_id / file_name / uploaded_at)
@@ -192,6 +200,33 @@ def _group_filter(group_id: str) -> models.Filter:
 
 
 # --- Ingestion ---------------------------------------------------------------
+@lru_cache(maxsize=1)
+def get_pipeline():
+    """
+    The active pipeline. SEEKAI_PIPELINE=v2 (default) uses layout-aware parsing, section
+    chunks, hybrid retrieval and verified claims; SEEKAI_PIPELINE=legacy is the original.
+    """
+    from seekai.config import PRESETS
+    from seekai.pipeline import Pipeline
+
+    name = os.getenv("SEEKAI_PIPELINE", "v2").lower()
+    return Pipeline(PRESETS.get(name, PRESETS["v2"]))
+
+
+def _is_legacy() -> bool:
+    return get_pipeline().cfg.name == "legacy"
+
+
+def _check_upload(file_path: str, file_name: str) -> float:
+    ext = os.path.splitext(file_name)[1].lower()
+    if ext not in SUPPORTED_EXTENSIONS:
+        raise ValueError(f"Unsupported file type '{ext}'. Supported: {', '.join(SUPPORTED_EXTENSIONS)}")
+    size_mb = os.path.getsize(file_path) / (1024 * 1024)
+    if size_mb > MAX_FILE_MB:
+        raise ValueError(f"File is {size_mb:.1f} MB; the limit is {MAX_FILE_MB} MB.")
+    return size_mb
+
+
 def upsert_documents(file_path: str, group_id: str, file_name: Optional[str] = None) -> dict:
     """
     Parse a file, chunk it, embed the chunks and store them in Qdrant tagged with
@@ -201,13 +236,13 @@ def upsert_documents(file_path: str, group_id: str, file_name: Optional[str] = N
     temp path, which must not leak into citations).
     """
     file_name = file_name or os.path.basename(file_path)
-    ext = os.path.splitext(file_name)[1].lower()
-    if ext not in SUPPORTED_EXTENSIONS:
-        raise ValueError(f"Unsupported file type '{ext}'. Supported: {', '.join(SUPPORTED_EXTENSIONS)}")
-    size_mb = os.path.getsize(file_path) / (1024 * 1024)
-    if size_mb > MAX_FILE_MB:
-        raise ValueError(f"File is {size_mb:.1f} MB; the limit is {MAX_FILE_MB} MB.")
+    _check_upload(file_path, file_name)
+    return get_pipeline().ingest(file_path, group_id, file_name)
 
+
+def _legacy_upsert(file_path: str, group_id: str, file_name: str) -> dict:
+    """The original ingestion: SimpleDirectoryReader -> 512/64 sentence chunks."""
+    size_mb = _check_upload(file_path, file_name)
     t0 = time.perf_counter()
     documents = SimpleDirectoryReader(input_files=[file_path]).load_data()
     documents = [d for d in documents if d.text and d.text.strip()]
@@ -260,6 +295,12 @@ class QueryResult:
     sources: list = field(default_factory=list)
     timings_ms: dict = field(default_factory=dict)  # filled in as the stream is consumed
     standalone_question: Optional[str] = None
+    # v2 only: the verified claims behind the answer, the calibrated confidence and the route
+    claims: list = field(default_factory=list)
+    confidence: Optional[float] = None
+    route: Optional[str] = None
+    refusal_reason: Optional[str] = None  # gate | cutoff | llm | unverified | critic | low_confidence
+    threshold: Optional[float] = None     # the calibrated confidence threshold in force
 
 
 def has_documents(group_id: str) -> bool:
@@ -291,6 +332,8 @@ def answer_question(
     stream: bool = False,
 ) -> QueryResult:
     """Retrieve from this session's chunks only and generate a grounded, cited answer."""
+    if not _is_legacy():
+        return _answer_v2(question, group_id, history, stream)
     timings = {}
     t_start = time.perf_counter()
 
@@ -350,6 +393,23 @@ def answer_question(
         timings["total"] = round((time.perf_counter() - t_start) * 1000)
 
     return QueryResult(token_stream(), sources, timings, standalone)
+
+
+def _answer_v2(question: str, group_id: str, history: Optional[list], stream: bool) -> QueryResult:
+    r = get_pipeline().answer(question, group_id, history)
+    from seekai.pipeline import calibration
+
+    out = QueryResult(r.answer, r.sources, r.timings_ms, r.standalone_question,
+                      claims=r.claims, confidence=r.confidence, route=r.route,
+                      refusal_reason=r.refusal_reason, threshold=calibration().get("threshold"))
+    if stream:
+        # Claims are verified before anything is shown, so the answer arrives in one piece.
+        def once() -> Iterator[str]:
+            out.timings_ms.setdefault("first_token", out.timings_ms.get("total", 0))
+            yield r.answer
+
+        out.answer = once()
+    return out
 
 
 def query_documents(prompt: str, group_id: str) -> str:

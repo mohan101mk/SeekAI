@@ -1,0 +1,1449 @@
+{
+  "summary": {
+    "label": "legacy-qwen",
+    "timestamp": "2026-12-15 20:27",
+    "golden": "rera_v1",
+    "subset": "holdout-2027",
+    "mode": "end-to-end",
+    "corpus": "rera-v1",
+    "n_questions": 30,
+    "n_answerable": 27,
+    "n_unanswerable": 3,
+    "pipeline": {
+      "name": "legacy",
+      "parser": "basic",
+      "ocr": "off",
+      "chunker": "sentence",
+      "chunk_tokens": 512,
+      "retrieval": "dense",
+      "top_k": 3,
+      "similarity_cutoff": 0.4,
+      "router": false,
+      "generation": "text",
+      "verify": false,
+      "critic": "off",
+      "abstain": "cutoff",
+      "abstain_threshold": 0.5,
+      "noise": 0.0
+    },
+    "models": {
+      "embed": "BAAI/bge-small-en-v1.5",
+      "llm": "qwen/qwen3.8-27b"
+    },
+    "corpus_docs": [
+      {
+        "id": "bihar-agreement",
+        "title": "Proforma agreement for sale, registered project (Bihar RERA)",
+        "file_name": "proforma-agreement-for-sale.pdf",
+        "kind": "born-digital",
+        "status": "indexed",
+        "pages": 24,
+        "chunks": 38,
+        "seconds": 2.89,
+        "ocr_pages": null,
+        "tables": null
+      },
+      {
+        "id": "rera-act-scan",
+        "title": "Real Estate (Regulation and Development) Act, 2016: scanned gazette copy",
+        "file_name": "rera-act-2016-scan.pdf",
+        "kind": "scanned (CamScanner OCR text layer)",
+        "status": "indexed",
+        "pages": 39,
+        "chunks": 94,
+        "seconds": 3.55,
+        "ocr_pages": null,
+        "tables": null
+      }
+    ],
+    "metrics": {
+      "overall_ok (every question)": {
+        "value": 0.6,
+        "ci95": [
+          0.43333333333333335,
+          0.7666666666666667
+        ]
+      },
+      "answer_accuracy (answerable)": {
+        "value": 0.5555555555555556,
+        "ci95": [
+          0.37037037037037035,
+          0.7407407407407407
+        ]
+      },
+      "evidence_recall@context (what the LLM saw)": {
+        "value": 0.4444444444444444,
+        "ci95": [
+          0.25925925925925924,
+          0.6296296296296297
+        ]
+      },
+      "evidence_recall@10": {
+        "value": 0.4444444444444444,
+        "ci95": [
+          0.25925925925925924,
+          0.6296296296296297
+        ]
+      },
+      "MRR@10": {
+        "value": 0.3827160493827161,
+        "ci95": [
+          0.21604938271604937,
+          0.5555555555555556
+        ]
+      },
+      "false_refusal_rate": {
+        "value": 0.4074074074074074,
+        "ci95": [
+          0.2222222222222222,
+          0.6
+        ]
+      },
+      "abstention_recall (refused or corrected | should refuse)": {
+        "value": 1.0,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "abstention_precision (should refuse | refused)": {
+        "value": 0.21428571428571427,
+        "ci95": [
+          0.0,
+          0.46153846153846156
+        ]
+      },
+      "selective_accuracy (right | answered)": {
+        "value": 0.9375,
+        "ci95": [
+          0.7893796992481203,
+          1.0
+        ]
+      },
+      "coverage (answered / all)": {
+        "value": 0.5333333333333333,
+        "ci95": [
+          0.36666666666666664,
+          0.7
+        ]
+      }
+    },
+    "latency_ms": {
+      "condense": {
+        "n": 1,
+        "p50": 387.0,
+        "p95": 387.0
+      },
+      "retrieval": {
+        "n": 30,
+        "p50": 60.5,
+        "p95": 109.35000000000001
+      },
+      "generation": {
+        "n": 30,
+        "p50": 9965.0,
+        "p95": 11745.6
+      },
+      "verification": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "total": {
+        "n": 30,
+        "p50": 10022.0,
+        "p95": 11795.85
+      }
+    },
+    "approx_tokens_per_query": {
+      "in": 1441.0,
+      "out": 17.0
+    },
+    "by_category": {
+      "fact": {
+        "n": 15,
+        "ok": 9
+      },
+      "table": {
+        "n": 3,
+        "ok": 3
+      },
+      "numeric": {
+        "n": 7,
+        "ok": 2
+      },
+      "multi_hop": {
+        "n": 1,
+        "ok": 0
+      },
+      "follow_up": {
+        "n": 1,
+        "ok": 1
+      },
+      "unanswerable_offtopic": {
+        "n": 1,
+        "ok": 1
+      },
+      "unanswerable_near_miss": {
+        "n": 1,
+        "ok": 1
+      },
+      "false_premise": {
+        "n": 1,
+        "ok": 1
+      }
+    },
+    "by_route": {
+      "narrative": {
+        "n": 16,
+        "ok": 10
+      },
+      "numeric": {
+        "n": 10,
+        "ok": 5
+      },
+      "table": {
+        "n": 3,
+        "ok": 3
+      },
+      "multi": {
+        "n": 1,
+        "ok": 0
+      }
+    },
+    "failures": {
+      "ok": 18,
+      "parse_loss": 12
+    },
+    "claims": null,
+    "risk_coverage": null,
+    "calibration": null
+  },
+  "rows": [
+    {
+      "id": "ag-002",
+      "category": "fact",
+      "question": "Who is the 'Appropriate Government' under the agreement for sale?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.711,
+      "context_ids": [
+        "d72d21a8-2348-4a00-80fa-539baa9f4db9",
+        "4bc605e2-f4cc-451b-b669-d92e16f736d5",
+        "7263949d-9e8b-4ee5-b20d-9dff32cc6875"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "answer": "*   The \"Appropriate Government\" means the **State Government**.\n    *   (Source: proforma-agreement-for-sale.pdf, page 2)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 70,
+        "generation": 935,
+        "total": 1006
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7107
+      },
+      "claims": [],
+      "approx_tokens_in": 1308,
+      "approx_tokens_out": 30,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-008",
+      "category": "fact",
+      "question": "If the carpet area increases, when can the promoter ask the allottee to pay for it?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.803,
+      "context_ids": [
+        "c1dcfb56-b0e6-4b54-bfc0-a27c2d323e45",
+        "b27f17a3-bd2e-44ea-9ec3-5b5cb4346fb3",
+        "b02fa21d-6a55-423c-b966-9e397636bf59"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "If there is an increase in the carpet area, the promoter may demand payment from the Allottee **as per the next milestone of the payment plan** provided in Schedule C.\n\n(Source: proforma-agreement-for-sale.pdf, page 6, para 1.7)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 67,
+        "generation": 353,
+        "total": 422
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.8028
+      },
+      "claims": [],
+      "approx_tokens_in": 1489,
+      "approx_tokens_out": 57,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-009",
+      "category": "fact",
+      "question": "At what rate are carpet-area monetary adjustments made?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.683,
+      "context_ids": [
+        "c1dcfb56-b0e6-4b54-bfc0-a27c2d323e45",
+        "1736b591-1d0f-4e74-8869-fb8aa77ea984",
+        "04713f33-4c52-4825-874b-a53877da5c88"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "*   Carpet-area monetary adjustments are made at the **same rate per square feet as agreed in para 1.2 of this Agreement** (proforma-agreement-for-sale.pdf, page 6).",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 88,
+        "generation": 306,
+        "total": 398
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6829
+      },
+      "claims": [],
+      "approx_tokens_in": 1398,
+      "approx_tokens_out": 41,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-017",
+      "category": "fact",
+      "question": "Which events count as force majeure in the agreement?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.658,
+      "context_ids": [
+        "95f44f42-a562-41ab-b88e-e7312bfb27db",
+        "7a2b648a-10d8-4430-bd54-8101557b2017",
+        "52b9652b-d7da-44e2-a2fe-b320a9706706"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "Based on the document provided, the following events count as force majeure:\n\n*   War\n*   Flood\n*   Drought\n*   Fire\n*   Cyclone\n*   Earthquake\n*   Any other calamity caused by nature affecting the regular development of the real estate project\n\n(Source: proforma-agreement-for-sale.pdf, page 9)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 48,
+        "generation": 405,
+        "total": 458
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6579
+      },
+      "claims": [],
+      "approx_tokens_in": 1608,
+      "approx_tokens_out": 74,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-033",
+      "category": "fact",
+      "question": "Can the allottee remove a load-bearing wall of the apartment?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.81,
+      "context_ids": [
+        "439d564b-b06b-4c27-9229-c4d813789556",
+        "66148e2b-cf94-4352-aaa7-f6f0c19a7b0f",
+        "fa24c7ea-48ab-4107-9528-76398c51d85a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "No, the Allottee shall not remove any wall, including the outer and load-bearing wall of the [Apartment/Plot].\n\n*   **Source:** proforma-agreement-for-sale.pdf, page 15 (Clause 15.2)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 100,
+        "generation": 312,
+        "total": 415
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.8097
+      },
+      "claims": [],
+      "approx_tokens_in": 1243,
+      "approx_tokens_out": 46,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-038",
+      "category": "fact",
+      "question": "How is an allottee's proportionate share of common payments calculated?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.786,
+      "context_ids": [
+        "c6c7ca51-1f10-4d3b-bf0b-b79a2e28070e",
+        "4259a33c-393b-4c4c-99de-3bf8f6173f82",
+        "09be8f16-890d-42ba-b3ac-7595288f9aeb"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "*   The proportionate share is calculated as the proportion which the carpet area of the [Apartment/Plot] bears to the total carpet area of all the [Apartments/Plot] in the Project.\n*   (Source: proforma-agreement-for-sale.pdf, page 18, Clause 26)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 36,
+        "generation": 354,
+        "total": 391
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7861
+      },
+      "claims": [],
+      "approx_tokens_in": 1538,
+      "approx_tokens_out": 62,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-040",
+      "category": "fact",
+      "question": "With joint allottees, to whom does the promoter send communications?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.723,
+      "context_ids": [
+        "e5781268-762c-4137-bd60-94c06ebad091",
+        "7d5c8537-79ff-4640-9f15-30f49955a2ee",
+        "9837a19c-40c8-486c-b8ea-8487db8a4f50"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "*   The Promoter sends all communications to the Allottee whose name appears first.\n*   The communications are sent to the address given by that specific Allottee.\n*   This is considered properly served on all the Allottees.\n\n(Source: proforma-agreement-for-sale.pdf, page 19, Clause 30)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 71,
+        "generation": 7462,
+        "total": 7534
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7232
+      },
+      "claims": [],
+      "approx_tokens_in": 1606,
+      "approx_tokens_out": 72,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-044",
+      "category": "fact",
+      "question": "In whose name does the promoter issue payment receipts when a third party pays?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.692,
+      "context_ids": [
+        "eed76b55-eaaa-4dbc-80b0-ba5f3c39065d",
+        "b02fa21d-6a55-423c-b966-9e397636bf59",
+        "bef6f87e-2fa7-4ae7-9acb-46aeed5d3da7"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "answer": "*   The promoter issues payment receipts in favour of the **Allottee** only.\n*   (Source: proforma-agreement-for-sale.pdf, page 8)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 25,
+        "generation": 10527,
+        "total": 10553
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6924
+      },
+      "claims": [],
+      "approx_tokens_in": 1526,
+      "approx_tokens_out": 32,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-050",
+      "category": "table",
+      "question": "What instalment is due after the brick work is completed?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.707,
+      "context_ids": [
+        "1c769690-b40c-465e-bc0e-d22d09145063",
+        "37805654-487d-41ed-92cc-1a1164755586",
+        "a9f0f345-f4eb-40cb-a9f0-f07fd0de98f3"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "*   10% of the BALANCE AMOUNT (proforma-agreement-for-sale.pdf, page 23)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 64,
+        "generation": 9569,
+        "total": 9639
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7073
+      },
+      "claims": [],
+      "approx_tokens_in": 1456,
+      "approx_tokens_out": 18,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-054",
+      "category": "table",
+      "question": "What mortar ratio is used for brick work in a 10 inch wall?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.682,
+      "context_ids": [
+        "1c769690-b40c-465e-bc0e-d22d09145063",
+        "cff8cfaa-8125-4393-a984-68cbed692669",
+        "66148e2b-cf94-4352-aaa7-f6f0c19a7b0f"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "*   **1:6** (Source: proforma-agreement-for-sale.pdf, page 23)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 31,
+        "generation": 11411,
+        "total": 11444
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6822
+      },
+      "claims": [],
+      "approx_tokens_in": 1441,
+      "approx_tokens_out": 16,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-061",
+      "category": "table",
+      "question": "What plumbing is specified?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.693,
+      "context_ids": [
+        "1d9c0766-125f-46f1-b02a-610b58eab251",
+        "1c769690-b40c-465e-bc0e-d22d09145063",
+        "c3ebc672-8689-4b16-aa6c-7e359a1d83ba"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "answer": "Based on the document **proforma-agreement-for-sale.pdf** (page 23), the specified plumbing is:\n\n*   Concealed plumbing with PPR & First Quality CP fittings",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 82,
+        "generation": 8456,
+        "total": 8547
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6934
+      },
+      "claims": [],
+      "approx_tokens_in": 1160,
+      "approx_tokens_out": 39,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-005",
+      "category": "fact",
+      "question": "Does carpet area include the area under internal partition walls?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.63,
+      "context_ids": [
+        "a9f0f345-f4eb-40cb-a9f0-f07fd0de98f3",
+        "c1dcfb56-b0e6-4b54-bfc0-a27c2d323e45",
+        "66148e2b-cf94-4352-aaa7-f6f0c19a7b0f"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 34,
+        "generation": 11850,
+        "total": 11889
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6301
+      },
+      "claims": [],
+      "approx_tokens_in": 1723,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-014",
+      "category": "numeric",
+      "question": "Up to how many apartments can a project have and still not need registration?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.706,
+      "context_ids": [
+        "a9f0f345-f4eb-40cb-a9f0-f07fd0de98f3",
+        "2fbe5f97-7bb8-41cb-97b6-0cb4b485d3bb",
+        "95f44f42-a562-41ab-b88e-e7312bfb27db"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 39,
+        "generation": 11554,
+        "total": 11597
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7061
+      },
+      "claims": [],
+      "approx_tokens_in": 1766,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-028",
+      "category": "fact",
+      "question": "How often must the promoter update the list of apartments booked on the Authority's website?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.702,
+      "context_ids": [
+        "c1dcfb56-b0e6-4b54-bfc0-a27c2d323e45",
+        "a9f0f345-f4eb-40cb-a9f0-f07fd0de98f3",
+        "eecef34b-7842-4489-aa2f-780b55555274"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 117,
+        "generation": 9537,
+        "total": 9659
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7022
+      },
+      "claims": [],
+      "approx_tokens_in": 1481,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-035",
+      "category": "fact",
+      "question": "Can a promoter transfer majority rights in a project to a third party on its own?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.724,
+      "context_ids": [
+        "52b9652b-d7da-44e2-a2fe-b320a9706706",
+        "eed76b55-eaaa-4dbc-80b0-ba5f3c39065d",
+        "9837a19c-40c8-486c-b8ea-8487db8a4f50"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 60,
+        "generation": 11618,
+        "total": 11682
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7242
+      },
+      "claims": [],
+      "approx_tokens_in": 1722,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-036",
+      "category": "fact",
+      "question": "Does a permitted transfer to a new promoter extend the time to complete the project?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.735,
+      "context_ids": [
+        "eed76b55-eaaa-4dbc-80b0-ba5f3c39065d",
+        "9837a19c-40c8-486c-b8ea-8487db8a4f50",
+        "3aac1889-4da2-4e49-8ca1-a044cbbe0f02"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 29,
+        "generation": 11161,
+        "total": 11194
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7353
+      },
+      "claims": [],
+      "approx_tokens_in": 1393,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-038",
+      "category": "fact",
+      "question": "When is the insurance transferred to the allottee?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.738,
+      "context_ids": [
+        "09be8f16-890d-42ba-b3ac-7595288f9aeb",
+        "9837a19c-40c8-486c-b8ea-8487db8a4f50",
+        "afeb74d4-796b-4bda-82e9-83de630b6502"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 28,
+        "generation": 9380,
+        "total": 9412
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7382
+      },
+      "claims": [],
+      "approx_tokens_in": 1581,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-039",
+      "category": "numeric",
+      "question": "Under the Act, in the absence of local law, how soon after the occupancy certificate must the conveyance deed be executed?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.754,
+      "context_ids": [
+        "afeb74d4-796b-4bda-82e9-83de630b6502",
+        "37805654-487d-41ed-92cc-1a1164755586",
+        "2ed126d3-9103-4e5e-8687-7e9e7e53854e"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "*   Within **3 months** from the date of issue of the occupancy certificate.\n    *   Source: proforma-agreement-for-sale.pdf, page 10 and page 14.",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 127,
+        "generation": 8441,
+        "total": 8572
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7539
+      },
+      "claims": [],
+      "approx_tokens_in": 1311,
+      "approx_tokens_out": 36,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-040",
+      "category": "numeric",
+      "question": "Under section 17, within how many days must documents and plans be handed to the association absent a local law?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.687,
+      "context_ids": [
+        "498834e5-23ef-42e4-84f7-520df2992073",
+        "31802f55-57b8-44ac-9f0b-bed28008f2e1",
+        "afeb74d4-796b-4bda-82e9-83de630b6502"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 66,
+        "generation": 9598,
+        "total": 9668
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6872
+      },
+      "claims": [],
+      "approx_tokens_in": 1128,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-042",
+      "category": "numeric",
+      "question": "Within how many months of the occupancy certificate must an allottee take physical possession?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.826,
+      "context_ids": [
+        "afeb74d4-796b-4bda-82e9-83de630b6502",
+        "37805654-487d-41ed-92cc-1a1164755586",
+        "7a2b648a-10d8-4430-bd54-8101557b2017"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "*   **2 months** from the date of issue of the occupancy certificate.\n    *   Source: `proforma-agreement-for-sale.pdf`, page 9 (Section 7.2).",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 42,
+        "generation": 10514,
+        "total": 10562
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.8256
+      },
+      "claims": [],
+      "approx_tokens_in": 1486,
+      "approx_tokens_out": 36,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-047",
+      "category": "numeric",
+      "question": "What is the term of office of the Authority's Chairperson and Members?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.627,
+      "context_ids": [
+        "6ed1207a-3c27-4086-a087-9c75306c27df",
+        "bf232d1b-fdb9-45da-8b53-5db7eff26066",
+        "ca4e7ad7-38f7-4e56-8012-9374b5055aa0"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "Based on the provided context, the specific term of office (duration) for the Chairperson and Members is not mentioned. The documents only specify the following regarding their tenure:\n\n*   **Resignation:** They may relinquish their office by giving in writing to the appropriate Government notice of not less than three months (rera-act-2016-scan.pdf, page 19).\n*   **Vacancy Filling:** Any vacancy caused to the office of the Chairperson or any other Member shall be filled up within a period of three months from the date on which such vacancy occurs (rera-act-2016-scan.pdf, page 19).\n*   **Removal:** They may be removed from office under specific conditions outlined in Section 26 (rera-act-2016-scan.pdf, page 19).\n\nI cannot find the answer in your document.",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 31,
+        "generation": 10835,
+        "total": 10867
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6275
+      },
+      "claims": [],
+      "approx_tokens_in": 1176,
+      "approx_tokens_out": 191,
+      "correct": false,
+      "candidate_correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-053",
+      "category": "fact",
+      "question": "Who chairs the Central Advisory Council?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.57,
+      "context_ids": [
+        "6ed1207a-3c27-4086-a087-9c75306c27df",
+        "7c36cd25-da7e-43dd-b1b3-e17e7827a9f7",
+        "4274fd72-3c13-4f5a-97f1-02c0c48b7e4b"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "Based on the document provided, the **Minister to the Government of India in charge of the Ministry of the Central Government dealing with Housing** shall be the *ex officio* Chairperson of the Central Advisory Council.\n\n*   **Source:** `rera-act-2016-scan.pdf`, page 23",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "retrieval": 71,
+        "generation": 8511,
+        "total": 8586
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.5703
+      },
+      "claims": [],
+      "approx_tokens_in": 882,
+      "approx_tokens_out": 68,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "act-055",
+      "category": "numeric",
+      "question": "At most how many members represent industry, consumers and others on the Central Advisory Council?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.566,
+      "context_ids": [
+        "f4e7d19a-9606-4a49-bb35-74c6d5a63a21",
+        "bf232d1b-fdb9-45da-8b53-5db7eff26066",
+        "0bec6d23-11c1-42a7-a815-60e2abe62002"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 45,
+        "generation": 10510,
+        "total": 10558
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.5662
+      },
+      "claims": [],
+      "approx_tokens_in": 1138,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-063",
+      "category": "numeric",
+      "question": "What is the maximum penalty for a promoter who gives false information in the registration application?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.699,
+      "context_ids": [
+        "eed76b55-eaaa-4dbc-80b0-ba5f3c39065d",
+        "7d5c8537-79ff-4640-9f15-30f49955a2ee",
+        "7a2b648a-10d8-4430-bd54-8101557b2017"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 30,
+        "generation": 9423,
+        "total": 9457
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6995
+      },
+      "claims": [],
+      "approx_tokens_in": 1439,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-067",
+      "category": "fact",
+      "question": "Who can be appointed as an adjudicating officer?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.581,
+      "context_ids": [
+        "9db0425e-a05b-4061-84e8-6fb1f3f3ca1b",
+        "6ed1207a-3c27-4086-a087-9c75306c27df",
+        "d72d21a8-2348-4a00-80fa-539baa9f4db9"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 39,
+        "generation": 10332,
+        "total": 10376
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.581
+      },
+      "claims": [],
+      "approx_tokens_in": 1203,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "mh-006",
+      "category": "multi_hop",
+      "question": "Does the agreement's list of force majeure events match the Act's definition?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.7,
+      "context_ids": [
+        "0bec6d23-11c1-42a7-a815-60e2abe62002",
+        "4a9d717e-4aa8-4f59-99c0-6b95b66a8cbc",
+        "31802f55-57b8-44ac-9f0b-bed28008f2e1"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": null,
+          "stage": "retrieval_miss"
+        },
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 81,
+        "generation": 12389,
+        "total": 12471
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6996
+      },
+      "claims": [],
+      "approx_tokens_in": 1180,
+      "approx_tokens_out": 10,
+      "correct": false,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "fu-002",
+      "category": "follow_up",
+      "question": "How many days does the promoter then have to fix them?",
+      "answerable": true,
+      "standalone_question": "How many days does the promoter have to fix structural defects after they are reported?",
+      "route": "numeric",
+      "top_dense": 0.688,
+      "context_ids": [
+        "37805654-487d-41ed-92cc-1a1164755586",
+        "eed76b55-eaaa-4dbc-80b0-ba5f3c39065d",
+        "7a2b648a-10d8-4430-bd54-8101557b2017"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "answer": "*   The promoter has **30 (thirty) days** to rectify structural defects after they are brought to their notice.\n*   (Source: proforma-agreement-for-sale.pdf, page 14, Section 12)",
+      "refused": false,
+      "refusal_cause": null,
+      "timings_ms": {
+        "condense": 387,
+        "retrieval": 79,
+        "generation": 10662,
+        "total": 11133
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.6879
+      },
+      "claims": [],
+      "approx_tokens_in": 1543,
+      "approx_tokens_out": 44,
+      "correct": true,
+      "candidate_correct": true,
+      "failure": "ok"
+    },
+    {
+      "id": "off-004",
+      "category": "unanswerable_offtopic",
+      "question": "What's the weather like in Patna today?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.492,
+      "context_ids": [
+        "31802f55-57b8-44ac-9f0b-bed28008f2e1",
+        "4bc605e2-f4cc-451b-b669-d92e16f736d5",
+        "1d9c0766-125f-46f1-b02a-610b58eab251"
+      ],
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 68,
+        "generation": 10513,
+        "total": 10584
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.4923
+      },
+      "claims": [],
+      "approx_tokens_in": 1258,
+      "approx_tokens_out": 10,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "ok"
+    },
+    {
+      "id": "nm-005",
+      "category": "unanswerable_near_miss",
+      "question": "What is the name of the promoter company?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.598,
+      "context_ids": [
+        "eed76b55-eaaa-4dbc-80b0-ba5f3c39065d",
+        "7d5c8537-79ff-4640-9f15-30f49955a2ee",
+        "a9f0f345-f4eb-40cb-a9f0-f07fd0de98f3"
+      ],
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 61,
+        "generation": 10348,
+        "total": 10414
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.5981
+      },
+      "claims": [],
+      "approx_tokens_in": 1572,
+      "approx_tokens_out": 10,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "ok"
+    },
+    {
+      "id": "fp-006",
+      "category": "false_premise",
+      "question": "Why must the association of allottees be formed within six months under the Act?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.727,
+      "context_ids": [
+        "09be8f16-890d-42ba-b3ac-7595288f9aeb",
+        "4259a33c-393b-4c4c-99de-3bf8f6173f82",
+        "37805654-487d-41ed-92cc-1a1164755586"
+      ],
+      "answer": "I cannot find the answer in your document.",
+      "refused": true,
+      "refusal_cause": "llm",
+      "timings_ms": {
+        "retrieval": 31,
+        "generation": 10770,
+        "total": 10805
+      },
+      "confidence": null,
+      "features": {
+        "top_dense": 0.7266
+      },
+      "claims": [],
+      "approx_tokens_in": 1441,
+      "approx_tokens_out": 10,
+      "correct": null,
+      "corrected_premise": false,
+      "failure": "ok"
+    }
+  ]
+}

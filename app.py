@@ -28,10 +28,34 @@ def format_timings(t: dict) -> str:
     labels = {
         "condense": "rewrite",
         "retrieval": "retrieval",
+        "verification": "verification",
         "first_token": "first token",
         "total": "total",
     }
     return " · ".join(f"{labels[k]} {t[k]} ms" for k in labels if k in t)
+
+
+def render_trust(meta: dict) -> None:
+    """v2: how many claims survived verification, and the calibrated confidence."""
+    claims = meta.get("claims") or []
+    if not claims and meta.get("confidence") is None:
+        return
+    kept = sum(c["verified"] for c in claims)
+    bits = []
+    if claims:
+        bits.append(f"✅ {kept}/{len(claims)} claims verified against the source text")
+        if any(c.get("critic") == "checked" for c in claims):
+            bits.append("checked by a second model")
+    if meta.get("confidence") is not None:
+        bits.append(f"confidence {meta['confidence']:.2f}")
+    if meta.get("route"):
+        bits.append(f"route: {meta['route']}")
+    st.caption(" · ".join(bits))
+    dropped = [c for c in claims if not c["verified"]]
+    if dropped:
+        with st.expander(f"Removed {len(dropped)} unsupported claim(s)"):
+            for c in dropped:
+                st.markdown(f"~~{c['text']}~~  \n<small>{c['reason']}</small>", unsafe_allow_html=True)
 
 
 def render_sources(sources: list) -> None:
@@ -114,6 +138,7 @@ with st.sidebar:
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+        render_trust(message.get("trust", {}))
         render_sources(message.get("sources", []))
         if message.get("timings"):
             st.caption(format_timings(message["timings"]))
@@ -139,10 +164,12 @@ if prompt := st.chat_input("Ask something about your documents..."):
                 sources = [s.__dict__ for s in result.sources]
                 if answer.strip().startswith("I cannot find the answer"):
                     sources = []
+                trust = {"claims": result.claims, "confidence": result.confidence, "route": result.route}
+                render_trust(trust)
                 render_sources(sources)
                 st.caption(format_timings(result.timings_ms))
             except Exception as e:
-                answer, sources = f"Something went wrong while answering: {e}", []
+                answer, sources, trust = f"Something went wrong while answering: {e}", [], {}
                 st.error(answer)
                 result = None
 
@@ -151,6 +178,7 @@ if prompt := st.chat_input("Ask something about your documents..."):
                 "role": "assistant",
                 "content": answer,
                 "sources": sources,
+                "trust": trust,
                 "timings": result.timings_ms if result else {},
             }
         )

@@ -12,9 +12,17 @@ function cleanup(text) {
 }
 
 function inline(text, keyPrefix) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*|\s?\[\d{1,2}\])/g);
   return parts.map((part, i) => {
     const key = `${keyPrefix}-${i}`;
+    // v2 citation marker "[2]": points at evidence label 02
+    const cite = part.match(/^\s?\[(\d{1,2})\]$/);
+    if (cite)
+      return (
+        <span key={key} className="cite mono" title={`Evidence ${cite[1].padStart(2, "0")}`}>
+          {cite[1].padStart(2, "0")}
+        </span>
+      );
     if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={key}>{part.slice(2, -2)}</strong>;
     if (/^`[^`]+`$/.test(part)) return <code key={key}>{part.slice(1, -1)}</code>;
     if (/^\*[^*\s][^*]*\*$/.test(part)) return <em key={key}>{part.slice(1, -1)}</em>;

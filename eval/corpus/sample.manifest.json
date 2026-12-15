@@ -1,0 +1,11 @@
+{
+  "name": "sample-handbook",
+  "docs": [
+    {
+      "id": "handbook",
+      "title": "Northwind Robotics employee handbook (fictional)",
+      "file": "../sample_doc.md",
+      "kind": "digital"
+    }
+  ]
+}
