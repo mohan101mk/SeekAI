@@ -1,0 +1,77 @@
+name: eval
+
+# Regression gate for SeekAI: unit tests, golden-set lint, and a retrieval-only evaluation
+# of the v2 pipeline on the RERA golden set. No LLM key is needed: retrieval-only runs make
+# no model calls, so this is free and deterministic enough to block a merge.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      QDRANT_MODE: local
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install
+        run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -r requirements-dev.txt
+
+      - name: Unit tests
+        run: python -m pytest -q tests
+
+      # The corpus is public government PDFs, not committed. Cache it by manifest so CI
+      # downloads it once; fetch_corpus.py verifies every file against its recorded SHA-256.
+      - name: Cache corpus
+        uses: actions/cache@v4
+        with:
+          path: eval/corpus/files
+          key: corpus-${{ hashFiles('eval/corpus/rera.manifest.json') }}
+
+      - name: Fetch corpus
+        run: python eval/fetch_corpus.py eval/corpus/rera.manifest.json
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-small-en-v1.5
+
+      - name: Lint golden set (every evidence quote must be in the corpus)
+        run: python eval/verify_golden.py eval/golden/rera_v1.json
+
+      - name: Retrieval eval (v2, 175 questions)
+        run: python eval.py --golden eval/golden/rera_v1.json --pipeline v2 --retrieval-only --label v2-retrieval --out-dir eval/ci-reports
+
+      - name: Gate
+        run: python eval/gate.py eval/ci-reports/rera_v1-v2-retrieval.json
+
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f eval/ci-reports/rera_v1-v2-retrieval.md ]; then cat eval/ci-reports/rera_v1-v2-retrieval.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval/ci-reports/

@@ -12,6 +12,16 @@ import Markdown from "./Markdown";
 
 const STORE_KEY = "seekai.session.v1";
 const CUTOFF = "0.40";
+
+// Why a v2 answer was withheld (backend refusal_reason).
+const REFUSAL_WHY = {
+  gate: `No passage scored above ${CUTOFF} for this question, so the model was not called.`,
+  cutoff: `No passage scored above ${CUTOFF} for this question, so the model was not called.`,
+  llm: "The model read the closest passages and found no answer in them, so SeekAI declined instead of guessing.",
+  unverified: "The model drafted an answer, but none of its claims could be matched to the quoted source text, so SeekAI withheld it.",
+  critic: "A second model read the cited passages and found they don’t support the drafted answer, so SeekAI withheld it.",
+  low_confidence: "Some claims checked out, but confidence was below the calibrated threshold, so SeekAI declined rather than risk a wrong answer.",
+};
 const SAMPLE = { url: "/sample/northwind-handbook.md", name: "northwind-handbook.md" };
 const SAMPLE_QUESTIONS = [
   { q: "How many days of paid annual leave do employees get?", why: "Fact lookup" },
@@ -226,10 +236,60 @@ function stripFileCitations(text) {
     .replace(/\s+([.,;:])/g, "$1");
 }
 
+/* ---------------------------- Verification ---------------------------- */
+
+/** v2 only: how many drafted claims survived the source check, and the calibrated confidence. */
+function Verification({ claims, confidence, threshold }) {
+  const [open, setOpen] = useState(false);
+  if (!claims?.length) return null;
+  const kept = claims.filter((c) => c.verified).length;
+  const dropped = claims.filter((c) => !c.verified);
+  return (
+    <div className="verify">
+      <p className="verify-line">
+        <span className="mono">
+          {kept}/{claims.length}
+        </span>{" "}
+        {claims.length === 1 ? "claim" : "claims"} checked against the source
+        {claims.some((c) => c.critic === "checked") && " and by a second model"}
+        {confidence != null && (
+          <>
+            {" · "}confidence <span className="mono">{confidence.toFixed(2)}</span>
+            {threshold != null && (
+              <span className="verify-threshold">
+                {" "}
+                (answers below <span className="mono">{threshold.toFixed(2)}</span> are withheld)
+              </span>
+            )}
+          </>
+        )}
+        {dropped.length > 0 && (
+          <>
+            {" · "}
+            <button type="button" className="link-quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {dropped.length} removed
+            </button>
+          </>
+        )}
+      </p>
+      {open && (
+        <ul className="dropped">
+          {dropped.map((c, i) => (
+            <li key={i}>
+              <s>{c.text}</s>
+              <span>{c.reason || "not supported by the cited passage"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /* ------------------------------- Turn -------------------------------- */
 
 function Turn({ turn, isLatest, onToggleEvidence }) {
-  const { question, answer, sources, timings, standalone, status, error, stopped } = turn;
+  const { question, answer, sources, timings, standalone, status, error, stopped, claims, confidence, threshold, refusalReason } = turn;
   const refused = (status === "done" || status === "streaming") && isRefusal(answer);
   const noDocs = isNoDocs(answer);
   const modelCalled = timings?.first_token != null || timings?.generation != null;
@@ -253,9 +313,10 @@ function Turn({ turn, isLatest, onToggleEvidence }) {
         <p className="refusal-note">
           {noDocs
             ? "Upload a document first, then ask again."
-            : modelCalled
-              ? "The closest passages didn’t contain the answer, so SeekAI declined instead of guessing."
-              : `No passage scored above ${CUTOFF} for this question, so the model was not called.`}
+            : REFUSAL_WHY[refusalReason] ||
+              (modelCalled
+                ? "The closest passages didn’t contain the answer, so SeekAI declined instead of guessing."
+                : `No passage scored above ${CUTOFF} for this question, so the model was not called.`)}
         </p>
       </>
     );
@@ -268,6 +329,7 @@ function Turn({ turn, isLatest, onToggleEvidence }) {
       </div>
     );
   }
+  const showVerification = status === "done" && !refused && !noDocs && claims?.length > 0;
 
   return (
     <article className="turn">
@@ -278,6 +340,7 @@ function Turn({ turn, isLatest, onToggleEvidence }) {
         </p>
       )}
       {body}
+      {showVerification && <Verification claims={claims} confidence={confidence} threshold={threshold} />}
       {status === "done" && !noDocs && (
         <div className="meta-row">
           {hasEvidence && (
@@ -302,6 +365,7 @@ export default function App() {
   const [docs, setDocs] = useState(stored.docs || []);
   const [turns, setTurns] = useState((stored.turns || []).filter((t) => t.status === "done"));
   const [apiDown, setApiDown] = useState(false);
+  const [apiInfo, setApiInfo] = useState(null);
   const [draft, setDraft] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
@@ -333,6 +397,7 @@ export default function App() {
     try {
       const res = await fetch("/api/health");
       if (!res.ok) throw new Error();
+      setApiInfo(await res.json());
       setApiDown(false);
       await ensureSession();
     } catch {
@@ -460,7 +525,17 @@ export default function App() {
       const sid = await ensureSession();
       await streamQuery(sid, question, history, {
         signal: controller.signal,
-        onMeta: (m) => patchTurn(id, { sources: m.sources, standalone: m.standalone_question, timings: m.timings_ms, status: "streaming" }),
+        onMeta: (m) =>
+          patchTurn(id, {
+            sources: m.sources,
+            standalone: m.standalone_question,
+            timings: m.timings_ms,
+            claims: m.claims || [],
+            confidence: m.confidence ?? null,
+            threshold: m.threshold ?? null,
+            refusalReason: m.refusal_reason ?? null,
+            status: "streaming",
+          }),
         onToken: (tok) => patchTurn(id, (t) => ({ answer: t.answer + tok })),
         onDone: (d) => patchTurn(id, { timings: d.timings_ms, status: "done" }),
       });
@@ -496,6 +571,12 @@ export default function App() {
           SeekAI
           <span className="brand-tag">Answers from your documents, with the evidence.</span>
         </h1>
+        <nav className="rail-nav">
+          <a href="#/" aria-current="page">
+            Chat
+          </a>
+          <a href="#/evals">Evaluation</a>
+        </nav>
 
         <div
           className={`drop ${dragOver ? "is-over" : ""}`}
@@ -584,7 +665,10 @@ export default function App() {
           <h2>Ask about your documents</h2>
           {sessionId && (
             <span className="mono">
-              session {sessionId.slice(0, 8)} · top-3 · cut-off {CUTOFF}
+              session {sessionId.slice(0, 8)}
+              {apiInfo?.pipeline === "v2"
+                ? ` · ${apiInfo.retrieval} · top-${apiInfo.top_k}${apiInfo.verify ? " · claims checked" : ""}`
+                : ` · top-3 · cut-off ${CUTOFF}`}
             </span>
           )}
         </header>

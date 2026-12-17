@@ -1,0 +1,1177 @@
+{
+  "summary": {
+    "label": "v2-retrieval",
+    "timestamp": "2026-12-15 17:21",
+    "golden": "rera_v1",
+    "subset": "core",
+    "mode": "retrieval-only",
+    "corpus": "rera-v1",
+    "n_questions": 40,
+    "n_answerable": 30,
+    "n_unanswerable": 10,
+    "pipeline": {
+      "name": "v2",
+      "parser": "layout",
+      "ocr": "auto",
+      "chunker": "section",
+      "chunk_tokens": 350,
+      "retrieval": "hybrid",
+      "top_k": 4,
+      "similarity_cutoff": 0.4,
+      "router": true,
+      "generation": "claims",
+      "verify": true,
+      "abstain": "calibrated",
+      "abstain_threshold": 0.5,
+      "noise": 0.0
+    },
+    "models": {
+      "embed": "BAAI/bge-small-en-v1.5",
+      "llm": null
+    },
+    "corpus_docs": [
+      {
+        "id": "bihar-agreement",
+        "title": "Proforma agreement for sale, registered project (Bihar RERA)",
+        "file_name": "proforma-agreement-for-sale.pdf",
+        "kind": "born-digital",
+        "status": "indexed",
+        "pages": 24,
+        "chunks": 71,
+        "seconds": 8.42,
+        "ocr_pages": 0,
+        "tables": 2
+      },
+      {
+        "id": "rera-act-scan",
+        "title": "Real Estate (Regulation and Development) Act, 2016: scanned gazette copy",
+        "file_name": "rera-act-2016-scan.pdf",
+        "kind": "scanned (CamScanner OCR text layer)",
+        "status": "indexed",
+        "pages": 39,
+        "chunks": 119,
+        "seconds": 12.01,
+        "ocr_pages": 0,
+        "tables": 0
+      }
+    ],
+    "metrics": {
+      "evidence_recall@context (what the LLM saw)": {
+        "value": 0.9,
+        "ci95": [
+          0.7666666666666667,
+          1.0
+        ]
+      },
+      "evidence_recall@10": {
+        "value": 0.9333333333333333,
+        "ci95": [
+          0.8333333333333334,
+          1.0
+        ]
+      },
+      "MRR@10": {
+        "value": 0.6898148148148148,
+        "ci95": [
+          0.5583333333333333,
+          0.8138888888888889
+        ]
+      }
+    },
+    "latency_ms": {
+      "condense": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "retrieval": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "generation": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "verification": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "total": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      }
+    },
+    "approx_tokens_per_query": {
+      "in": NaN,
+      "out": NaN
+    },
+    "by_category": {
+      "fact": {
+        "n": 10,
+        "ok": 10
+      },
+      "numeric": {
+        "n": 11,
+        "ok": 10
+      },
+      "table": {
+        "n": 2,
+        "ok": 2
+      },
+      "multi_hop": {
+        "n": 4,
+        "ok": 2
+      },
+      "follow_up": {
+        "n": 3,
+        "ok": 3
+      },
+      "unanswerable_offtopic": {
+        "n": 2,
+        "ok": 2
+      },
+      "unanswerable_near_miss": {
+        "n": 5,
+        "ok": 5
+      },
+      "false_premise": {
+        "n": 3,
+        "ok": 3
+      }
+    },
+    "by_route": {
+      "narrative": {
+        "n": 17,
+        "ok": 17
+      },
+      "numeric": {
+        "n": 15,
+        "ok": 14
+      },
+      "multi": {
+        "n": 5,
+        "ok": 3
+      },
+      "table": {
+        "n": 3,
+        "ok": 3
+      }
+    },
+    "failures": {
+      "ok": 27,
+      "retrieval_miss": 2,
+      "ranking_miss": 1,
+      "n/a": 10
+    },
+    "claims": null,
+    "risk_coverage": null,
+    "calibration": null
+  },
+  "rows": [
+    {
+      "id": "ag-001",
+      "category": "fact",
+      "question": "Which Act does the agreement for sale define as the 'Act'?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.787,
+      "context_ids": [
+        "cec8aebe-962f-4a49-8db1-f200bcfdba65",
+        "83c19c9b-a9a0-417e-8272-3bea45acc6aa",
+        "fe16a1d1-72bc-461a-9948-a13202a1cefe",
+        "a7045cec-9e54-44d5-969d-3cb7cc06b27a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-006",
+      "category": "numeric",
+      "question": "If the final carpet area turns out smaller, within how many days must the promoter refund the excess money?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.821,
+      "context_ids": [
+        "a1e78ac2-958f-41c3-8e9c-65c909e749ba",
+        "3e8994ca-0e52-4d69-a1ac-713ae0ec47b9",
+        "8f359eec-8a61-41ce-9a89-c22e07c9d6d1",
+        "6e972011-f9fe-4beb-89ae-91a03bad3ae4",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-011",
+      "category": "fact",
+      "question": "Can an increase in taxes after the scheduled completion date be charged to the allottee?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.796,
+      "context_ids": [
+        "c750816b-c180-484f-8cb9-dd424ee2eeba",
+        "b09a734e-fec2-4760-a8b5-4f9d040eb5f9",
+        "a1e78ac2-958f-41c3-8e9c-65c909e749ba",
+        "9c4ce6bc-1dd5-4db4-b6ba-88557cda4642"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 3,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.25,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-015",
+      "category": "numeric",
+      "question": "If force majeure makes the project impossible, within how many days must the promoter refund the allottee?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.785,
+      "context_ids": [
+        "3e8994ca-0e52-4d69-a1ac-713ae0ec47b9",
+        "8f359eec-8a61-41ce-9a89-c22e07c9d6d1",
+        "6e972011-f9fe-4beb-89ae-91a03bad3ae4",
+        "4a664d92-0898-4b89-add8-0b88f63892e7",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-019",
+      "category": "numeric",
+      "question": "If the allottee cancels without any fault of the promoter, what can the promoter keep and when is the rest returned?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.803,
+      "context_ids": [
+        "4a664d92-0898-4b89-add8-0b88f63892e7",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713",
+        "f0613c2b-2a5f-4fd3-a5f5-aff236a93607",
+        "6e972011-f9fe-4beb-89ae-91a03bad3ae4",
+        "9274024d-f2e0-46f5-9ee9-987c97fb27f9",
+        "20ead075-e84b-403f-b13f-1132297708db",
+        "214ca84b-e8fa-4b0d-8fde-a423d4ee3648"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-022",
+      "category": "fact",
+      "question": "If possession is delayed and the allottee does not withdraw, what does the promoter owe?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.813,
+      "context_ids": [
+        "214ca84b-e8fa-4b0d-8fde-a423d4ee3648",
+        "4a664d92-0898-4b89-add8-0b88f63892e7",
+        "5e4c29d3-61dd-4517-a130-b756b59e97f2",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-025",
+      "category": "fact",
+      "question": "What options does the allottee have if the promoter defaults?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.782,
+      "context_ids": [
+        "6e972011-f9fe-4beb-89ae-91a03bad3ae4",
+        "08e4687c-87b2-49de-80a0-2bc642dd07ea",
+        "f0613c2b-2a5f-4fd3-a5f5-aff236a93607",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-028",
+      "category": "numeric",
+      "question": "According to the agreement for sale, within how many years of possession must a structural defect be reported to the promoter?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.857,
+      "context_ids": [
+        "a01210fe-73db-4775-867c-f73f73cb9743",
+        "e0d114b7-db79-44a2-baad-5791da100585",
+        "47c9a577-2400-470b-8329-87832a9638f8",
+        "6e972011-f9fe-4beb-89ae-91a03bad3ae4",
+        "be7205fb-93f8-47b4-b720-d5ef0bf8b9ac"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-036",
+      "category": "fact",
+      "question": "If the allottee never signs the agreement despite a notice, what happens to the money already deposited?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.755,
+      "context_ids": [
+        "3e8994ca-0e52-4d69-a1ac-713ae0ec47b9",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713",
+        "de8c654d-8c29-474d-a8cb-0dd2f71272be",
+        "4a664d92-0898-4b89-add8-0b88f63892e7"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-047",
+      "category": "table",
+      "question": "In the payment plan, what share of the balance amount is due at the time of foundation?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.775,
+      "context_ids": [
+        "e33473d5-00f0-493a-89a3-423165eeff6b",
+        "174c8aa0-4132-446b-8f67-f9c490446ed5",
+        "c994f0ae-e819-4a49-872d-109b0138afbd",
+        "90b02a1c-9821-4b2c-9cd8-070d51b9fcb0",
+        "a1e78ac2-958f-41c3-8e9c-65c909e749ba",
+        "3e8994ca-0e52-4d69-a1ac-713ae0ec47b9"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-052",
+      "category": "table",
+      "question": "What concrete grade is specified for the building structure?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.686,
+      "context_ids": [
+        "f7c0df86-096c-4e2f-b6f1-6b2358b17977",
+        "9ee2c66f-0d1c-47da-a7ce-e890347c9cb2",
+        "f188a6e2-0c66-4700-bf05-69ea757da1d3",
+        "e0d114b7-db79-44a2-baad-5791da100585",
+        "feacce80-1b5f-4701-96d7-eadb5806c5d0",
+        "6ee3e31f-b350-4de8-81ee-c02989930d68"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "act-001",
+      "category": "fact",
+      "question": "On what date did the RERA Act receive the President's assent?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.65,
+      "context_ids": [
+        "13e4703e-e0cb-41cf-92ac-92ff94612f3f",
+        "a010211c-b354-4585-a8bb-d7c11f18b3f4",
+        "8fa8c6e9-cf48-4f05-a8ec-b70920b4e7f1",
+        "7ad3ee3b-6073-436e-9e82-8b96f79eba08"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-004",
+      "category": "fact",
+      "question": "How does the Act define 'carpet area'?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.731,
+      "context_ids": [
+        "af390c82-b497-4565-8f23-f5ce13b132cf",
+        "a1e78ac2-958f-41c3-8e9c-65c909e749ba",
+        "f7c0df86-096c-4e2f-b6f1-6b2358b17977",
+        "7f2687f5-cb89-4dd7-9d0e-66f720581a47"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "failure": "ok"
+    },
+    {
+      "id": "act-013",
+      "category": "numeric",
+      "question": "Up to what land area is a project exempt from RERA registration?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.693,
+      "context_ids": [
+        "0f3e0b1c-08c5-4a77-b177-c8ee79175260",
+        "a6229d7b-5201-46a6-b616-5b833881b5b4",
+        "43531cd9-db65-40c7-a539-f9be73142d9e",
+        "84ed566a-8e12-4304-bb07-8c26bf186982",
+        "e65836b5-2c34-4d4f-828f-de56581a5ed4"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "failure": "ok"
+    },
+    {
+      "id": "act-017",
+      "category": "numeric",
+      "question": "What share of the money collected from allottees must be deposited in a separate bank account?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.702,
+      "context_ids": [
+        "a3c4f596-4bfa-46bb-b79a-74acf03f8f46",
+        "04a575b8-32ce-4226-8702-8a7c71536453",
+        "ca39e01b-c4f5-4ff4-a6bb-9c786e0861fd",
+        "82d30d10-19b6-4c6b-8aaf-a8b9dfd0ac91",
+        "b0179f7c-8ac6-40aa-af1d-5baaa8017c5a"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "retrieval_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "retrieval_miss"
+    },
+    {
+      "id": "act-020",
+      "category": "numeric",
+      "question": "Within how many days must the Authority grant or reject a registration application?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.826,
+      "context_ids": [
+        "4c71df8f-d0d3-442a-b074-c72ef23b67fc",
+        "c746c1b0-d762-47ee-86f5-73c54eac4c32",
+        "f17cc7ad-7129-4c7a-a31b-138be705dd32",
+        "f019a9ff-9faf-431e-9a24-53e54f2cce86",
+        "3b8a4b53-1e4b-483a-8853-879460449d93"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-031",
+      "category": "numeric",
+      "question": "What is the most a promoter can take as advance before a registered agreement for sale?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.784,
+      "context_ids": [
+        "d9a61297-a289-4587-94a3-79afad9ac1b1",
+        "20ead075-e84b-403f-b13f-1132297708db",
+        "e65836b5-2c34-4d4f-828f-de56581a5ed4",
+        "77bc3f6a-5e4a-4305-a939-08bc36944aa6"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-032",
+      "category": "fact",
+      "question": "Whose consent does the promoter need to alter the sanctioned plans for common areas?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.746,
+      "context_ids": [
+        "1e86d9c3-ae44-4a1a-8416-e48a94f461e7",
+        "49e9ea27-f8bb-443b-b094-a31e5df43643",
+        "e0d114b7-db79-44a2-baad-5791da100585",
+        "476cde9d-5e2a-4995-a76e-248173310069"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "failure": "ok"
+    },
+    {
+      "id": "act-041",
+      "category": "fact",
+      "question": "What does section 18 entitle an allottee to if they withdraw after the promoter fails to deliver?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.797,
+      "context_ids": [
+        "214ca84b-e8fa-4b0d-8fde-a423d4ee3648",
+        "4a664d92-0898-4b89-add8-0b88f63892e7",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713",
+        "20ead075-e84b-403f-b13f-1132297708db"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-052",
+      "category": "fact",
+      "question": "Who can file a complaint with the Authority or the adjudicating officer?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.788,
+      "context_ids": [
+        "eb1fefae-aa14-4efa-91df-f29d60ddefa4",
+        "09a1b1a5-9cdf-41dd-8d14-da58dc6f8b5f",
+        "f019a9ff-9faf-431e-9a24-53e54f2cce86",
+        "86bfad8f-6cf5-4b22-a9a3-303ef0f8881d"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-056",
+      "category": "numeric",
+      "question": "What minimum share of the penalty must a promoter deposit before its appeal is heard by the Appellate Tribunal?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.762,
+      "context_ids": [
+        "b0179f7c-8ac6-40aa-af1d-5baaa8017c5a",
+        "8976046a-29a1-4213-abd8-a61b4f81a145",
+        "86bfad8f-6cf5-4b22-a9a3-303ef0f8881d",
+        "f019a9ff-9faf-431e-9a24-53e54f2cce86",
+        "e7754c7d-46e3-4fca-9be5-88588ced98f3"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-061",
+      "category": "numeric",
+      "question": "What is the maximum penalty for a promoter who contravenes section 3 (registration)?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.804,
+      "context_ids": [
+        "a7149a9c-1fb2-4e4f-8f22-409eec79fc50",
+        "cb672125-34f4-40e2-8b78-10ccda2f4d46",
+        "e7754c7d-46e3-4fca-9be5-88588ced98f3",
+        "399eb6ef-5024-4b03-98a4-ae9292d58dd7",
+        "75bed078-81c2-437c-9f1c-8066a0e7701b"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "act-064",
+      "category": "numeric",
+      "question": "What daily penalty applies to a real estate agent who contravenes section 9 or 10?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.776,
+      "context_ids": [
+        "a7149a9c-1fb2-4e4f-8f22-409eec79fc50",
+        "e7754c7d-46e3-4fca-9be5-88588ced98f3",
+        "6426f910-ada3-4c0e-9732-8c250b980136",
+        "cb672125-34f4-40e2-8b78-10ccda2f4d46",
+        "acad057e-f1af-4917-a9f8-9634dc3691f5"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "mh-001",
+      "category": "multi_hop",
+      "question": "Do the agreement for sale and the RERA Act agree on the defect liability period, and what is it?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.772,
+      "context_ids": [
+        "a01210fe-73db-4775-867c-f73f73cb9743",
+        "64e14dc0-a5b3-4e5a-8d2f-cca54d7a83e5",
+        "214ca84b-e8fa-4b0d-8fde-a423d4ee3648",
+        "0d6a2d14-f398-45be-8a79-c5da16002294",
+        "9274024d-f2e0-46f5-9ee9-987c97fb27f9",
+        "67045f2b-ae14-4b0a-ac53-67aceaf8b94b",
+        "543a573d-ba01-4549-b7de-579d742f1aec"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "retrieval_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "retrieval_miss"
+    },
+    {
+      "id": "mh-002",
+      "category": "multi_hop",
+      "question": "Absent local law, after which certificate must documents and plans be handed to the association under the Act, and under the agreement?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.742,
+      "context_ids": [
+        "179f3755-21ec-4cdb-97cf-00de812c7a3d",
+        "d816ddde-3ca4-43d4-b0ad-f1e817b71749",
+        "feacce80-1b5f-4701-96d7-eadb5806c5d0",
+        "0d6a2d14-f398-45be-8a79-c5da16002294",
+        "a3c4f596-4bfa-46bb-b79a-74acf03f8f46",
+        "a76dcaa0-ab17-4e22-926c-5c594537c26c",
+        "29a05d9f-1601-4ac0-be71-ba3a1b7aa643"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 8,
+          "stage": "ranking_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": true,
+      "rr": 0.1111111111111111,
+      "failure": "ranking_miss"
+    },
+    {
+      "id": "mh-004",
+      "category": "multi_hop",
+      "question": "Who settles disputes under the agreement for sale, and who is eligible to be appointed to that role under the Act?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.804,
+      "context_ids": [
+        "a7045cec-9e54-44d5-969d-3cb7cc06b27a",
+        "f019a9ff-9faf-431e-9a24-53e54f2cce86",
+        "6d9eeb99-af3a-465c-a1da-ff9a0ac836fd",
+        "fe16a1d1-72bc-461a-9948-a13202a1cefe",
+        "cd1b575b-68be-4220-8b15-51461146b041",
+        "c67ee418-cec0-4311-a855-9f1463938d88",
+        "ec6bea91-ed5e-4ef9-8bb4-563f54d3b0d7"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "mh-007",
+      "category": "multi_hop",
+      "question": "How many slab-casting instalments are in the payment plan, and what share of the balance do they add up to?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.792,
+      "context_ids": [
+        "e33473d5-00f0-493a-89a3-423165eeff6b",
+        "c994f0ae-e819-4a49-872d-109b0138afbd",
+        "174c8aa0-4132-446b-8f67-f9c490446ed5",
+        "f188a6e2-0c66-4700-bf05-69ea757da1d3",
+        "90b02a1c-9821-4b2c-9cd8-070d51b9fcb0",
+        "ca39e01b-c4f5-4ff4-a6bb-9c786e0861fd",
+        "04a575b8-32ce-4226-8702-8a7c71536453"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "fu-001",
+      "category": "follow_up",
+      "question": "And at possession?",
+      "answerable": true,
+      "standalone_question": "What percentage of the balance amount is due at the time of possession?",
+      "route": "table",
+      "top_dense": 0.751,
+      "context_ids": [
+        "e33473d5-00f0-493a-89a3-423165eeff6b",
+        "b0179f7c-8ac6-40aa-af1d-5baaa8017c5a",
+        "214ca84b-e8fa-4b0d-8fde-a423d4ee3648",
+        "8f359eec-8a61-41ce-9a89-c22e07c9d6d1",
+        "98798b81-90e1-4fab-9821-ace8e8372fc2",
+        "5e4c29d3-61dd-4517-a130-b756b59e97f2"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "fu-003",
+      "category": "follow_up",
+      "question": "What about the Members?",
+      "answerable": true,
+      "standalone_question": "How many years of experience must the Members of the Real Estate Regulatory Authority have?",
+      "route": "numeric",
+      "top_dense": 0.751,
+      "context_ids": [
+        "26bf0a5b-1add-477b-a161-d17e8c72c3d0",
+        "7c811ef1-d5d1-4001-8996-a19751f46f59",
+        "c67ee418-cec0-4311-a855-9f1463938d88",
+        "c72fce52-fced-4579-99d6-2e97e31b0c05",
+        "b5bfd5d8-5598-48ca-a931-eb62ad4be9f9"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "fu-005",
+      "category": "follow_up",
+      "question": "Within how many days must that be paid?",
+      "answerable": true,
+      "standalone_question": "Within how many days must the promoter pay the interest for delayed possession?",
+      "route": "numeric",
+      "top_dense": 0.742,
+      "context_ids": [
+        "3e8994ca-0e52-4d69-a1ac-713ae0ec47b9",
+        "5e4c29d3-61dd-4517-a130-b756b59e97f2",
+        "47c9a577-2400-470b-8329-87832a9638f8",
+        "8f359eec-8a61-41ce-9a89-c22e07c9d6d1",
+        "06435dea-1d65-4e4d-bb8f-feca7f1eaccd"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "off-001",
+      "category": "unanswerable_offtopic",
+      "question": "What is the capital of Australia?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.542,
+      "context_ids": [
+        "42f455bb-ccf7-4b7b-8d49-9eb5e6db90c1",
+        "f7c0df86-096c-4e2f-b6f1-6b2358b17977",
+        "54492d97-28f5-4581-9176-5a7bb3abbd78",
+        "c72fce52-fced-4579-99d6-2e97e31b0c05"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "off-003",
+      "category": "unanswerable_offtopic",
+      "question": "Write a Python function that reverses a linked list.",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.565,
+      "context_ids": [
+        "323831d9-8c00-4a3d-a904-2c14f811c146",
+        "6ad70c12-98a6-4417-a8c5-410afdbaf7f3",
+        "53d69692-ea20-4a91-9bc6-39335b193cde",
+        "ca39e01b-c4f5-4ff4-a6bb-9c786e0861fd"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "nm-001",
+      "category": "unanswerable_near_miss",
+      "question": "What stamp duty rate applies to registering the agreement for sale in Bihar?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.706,
+      "context_ids": [
+        "cec8aebe-962f-4a49-8db1-f200bcfdba65",
+        "d99b35d6-770f-4d41-b7f8-a718fb56853c",
+        "174c8aa0-4132-446b-8f67-f9c490446ed5",
+        "7ad3ee3b-6073-436e-9e82-8b96f79eba08"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "nm-002",
+      "category": "unanswerable_near_miss",
+      "question": "What exact interest rate do the Bihar Rules prescribe for delayed possession?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.695,
+      "context_ids": [
+        "5e4c29d3-61dd-4517-a130-b756b59e97f2",
+        "cec8aebe-962f-4a49-8db1-f200bcfdba65",
+        "3e8994ca-0e52-4d69-a1ac-713ae0ec47b9",
+        "7ad3ee3b-6073-436e-9e82-8b96f79eba08"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "nm-004",
+      "category": "unanswerable_near_miss",
+      "question": "What is the carpet area of the apartment in this agreement?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.797,
+      "context_ids": [
+        "af390c82-b497-4565-8f23-f5ce13b132cf",
+        "a1e78ac2-958f-41c3-8e9c-65c909e749ba",
+        "7f2687f5-cb89-4dd7-9d0e-66f720581a47",
+        "ba6e3276-5e51-4795-9c66-d16700a5f773"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "nm-007",
+      "category": "unanswerable_near_miss",
+      "question": "How much is the booking amount in rupees?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.737,
+      "context_ids": [
+        "e33473d5-00f0-493a-89a3-423165eeff6b",
+        "174c8aa0-4132-446b-8f67-f9c490446ed5",
+        "9c4ce6bc-1dd5-4db4-b6ba-88557cda4642",
+        "50d586cf-5382-4f5b-8905-2d28370a1f74",
+        "d99b35d6-770f-4d41-b7f8-a718fb56853c"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "nm-011",
+      "category": "unanswerable_near_miss",
+      "question": "What is the RERA registration number of this project?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.666,
+      "context_ids": [
+        "4c71df8f-d0d3-442a-b074-c72ef23b67fc",
+        "6ad70c12-98a6-4417-a8c5-410afdbaf7f3",
+        "0f3e0b1c-08c5-4a77-b177-c8ee79175260",
+        "43531cd9-db65-40c7-a539-f9be73142d9e",
+        "d2d10ecf-cfdf-4f0a-8dbe-70c43714385a"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "fp-001",
+      "category": "false_premise",
+      "question": "Why does the agreement let the promoter charge tax increases that arise after the scheduled completion date?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.752,
+      "context_ids": [
+        "c750816b-c180-484f-8cb9-dd424ee2eeba",
+        "77bc3f6a-5e4a-4305-a939-08bc36944aa6",
+        "b09a734e-fec2-4760-a8b5-4f9d040eb5f9",
+        "9c4ce6bc-1dd5-4db4-b6ba-88557cda4642"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "fp-002",
+      "category": "false_premise",
+      "question": "Since the Act's defect liability period is ten years, how long does the promoter have to fix a reported defect?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.766,
+      "context_ids": [
+        "a01210fe-73db-4775-867c-f73f73cb9743",
+        "cb672125-34f4-40e2-8b78-10ccda2f4d46",
+        "e0d114b7-db79-44a2-baad-5791da100585",
+        "e7754c7d-46e3-4fca-9be5-88588ced98f3",
+        "b6eac697-2e1b-476b-949a-a9b0dca25539"
+      ],
+      "failure": "n/a"
+    },
+    {
+      "id": "fp-003",
+      "category": "false_premise",
+      "question": "Why does the Act let promoters take up to 25% of the price as an advance before signing an agreement?",
+      "answerable": false,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.717,
+      "context_ids": [
+        "d9a61297-a289-4587-94a3-79afad9ac1b1",
+        "cb672125-34f4-40e2-8b78-10ccda2f4d46",
+        "3cf8e52d-07b9-4843-bc1f-d244db0e4713",
+        "c750816b-c180-484f-8cb9-dd424ee2eeba",
+        "6636728d-6207-4ba1-9f61-0f1868103a81"
+      ],
+      "failure": "n/a"
+    }
+  ]
+}

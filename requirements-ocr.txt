@@ -1,0 +1,2 @@
+# Optional: OCR for PDFs that have no text layer (image-only scans).
+rapidocr-onnxruntime

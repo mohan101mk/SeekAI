@@ -1,0 +1,618 @@
+{
+ "name": "rera_v1_paraphrase",
+ "description": "Robustness set: 27 core questions of rera_v1 reworded the way a home buyer would ask them, with fewer of the document's own words. Same evidence and checks as the originals.",
+ "corpus": "../corpus/rera.manifest.json",
+ "cases": [
+  {
+   "id": "ag-001-p",
+   "category": "fact",
+   "question": "Which law is this sale agreement made under?",
+   "answer": "The Real Estate (Regulation and Development) Act, 2016 (16 of 2016).",
+   "must_include": [
+    "Real Estate (Regulation and Development) Act"
+   ],
+   "numbers": [
+    {
+     "value": 2016,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "means the Real Estate (Regulation and Development) Act, 2016 (16 of 2016)",
+     "page": 2
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-001"
+  },
+  {
+   "id": "ag-006-p",
+   "category": "numeric",
+   "question": "If my flat ends up smaller than promised, how long does the builder have to give back the extra money?",
+   "answer": "Within forty-five days, with annual interest at the rate prescribed in the Rules.",
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "If there is reduction in the carpet area then the promoter shall refund the excess money paid by Allottee within forth-five days",
+     "page": 6
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-006"
+  },
+  {
+   "id": "ag-011-p",
+   "category": "fact",
+   "question": "If taxes go up after the project was supposed to be finished, do I have to pay that?",
+   "answer": "No. Tax increases after the scheduled completion date (including any extension) shall not be charged to the allottee.",
+   "must_include": [
+    "not be charged|shall not|cannot|not charged|not payable|not liable"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "if there is any increase in the taxes after the expiry of the scheduled date of completion of the project",
+     "page": 5
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-011"
+  },
+  {
+   "id": "ag-015-p",
+   "category": "numeric",
+   "question": "Suppose a flood makes the project impossible to build. How quickly do I get my money back?",
+   "answer": "Within 45 days; the allotment stands terminated and the entire amount received is refunded.",
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter shall refund to the Allottee the entire amount received by the promoter from the allotment within 45 days",
+     "page": 9
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-015"
+  },
+  {
+   "id": "ag-019-p",
+   "category": "numeric",
+   "question": "I want to back out of the purchase and it's not the builder's fault. What do I lose and when do I get the rest?",
+   "answer": "The promoter may forfeit the booking amount; the balance must be returned within 45 days of cancellation.",
+   "must_include": [
+    "booking amount"
+   ],
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter herein is entitled to forfeit the booking amount paid for the allotment",
+     "page": 10
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-019"
+  },
+  {
+   "id": "ag-022-p",
+   "category": "fact",
+   "question": "Handover is late but I still want the flat. What does the developer owe me?",
+   "answer": "Interest at the rate prescribed in the Rules for every month of delay until possession, paid within forty-five days of becoming due.",
+   "must_include": [
+    "interest",
+    "month"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the Promoter shall pay the Allottee interest at the rate prescribed in the Rules for every month of delay",
+     "page": 11
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-022"
+  },
+  {
+   "id": "ag-025-p",
+   "category": "fact",
+   "question": "What can a buyer do when the developer defaults?",
+   "answer": "Stop making further payments until milestones are met, or terminate the agreement and get a full refund with interest within forty-five days.",
+   "must_include": [
+    "stop",
+    "terminat"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Stop making further payments to Promoter as demanded by the Promoter",
+     "page": 13
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "The Allottee shall have the option of terminating the Agreement",
+     "page": 13
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-025"
+  },
+  {
+   "id": "ag-028-p",
+   "category": "numeric",
+   "question": "How long after moving in can I still complain to the builder about structural problems?",
+   "answer": "Within 5 (five) years from the date of handing over possession.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "brought to the notice of the promoter within a period of 5 (five) years by the Allottee from the date of handing over possession",
+     "page": 14
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-028"
+  },
+  {
+   "id": "ag-036-p",
+   "category": "fact",
+   "question": "If I never sign the agreement even after a reminder, do I get my deposit back with interest?",
+   "answer": "The application is cancelled and all sums, including the booking amount, are returned without any interest or compensation.",
+   "must_include": [
+    "without"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "including the booking amount shall be returned to the Allottee without any interest or compensation whatsoever",
+     "page": 16
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-036"
+  },
+  {
+   "id": "ag-047-p",
+   "category": "table",
+   "question": "How much do I pay when the foundation is laid?",
+   "answer": "20% of the balance amount.",
+   "numbers": [
+    {
+     "value": 20,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "20% of the BALANCE AMOUNT - at the time of foundation",
+     "page": 22
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-047"
+  },
+  {
+   "id": "ag-052-p",
+   "category": "table",
+   "question": "Which concrete mix is used for the building frame?",
+   "answer": "RCC, M20 or M25 as suggested by the structure designer.",
+   "must_include": [
+    "M20",
+    "M25"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Structure - RCC (M20 or M25) as per structure designer suggestion",
+     "page": 23
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "ag-052"
+  },
+  {
+   "id": "act-001-p",
+   "category": "fact",
+   "question": "When did the President sign off on RERA?",
+   "answer": "25th March 2016.",
+   "must_include": [
+    "March"
+   ],
+   "numbers": [
+    {
+     "value": 25,
+     "tolerance": 0
+    },
+    {
+     "value": 2016,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "received the assent of the President on the 25th March, 2016",
+     "page": 1
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-001"
+  },
+  {
+   "id": "act-004-p",
+   "category": "fact",
+   "question": "What counts towards carpet area?",
+   "answer": "The net usable floor area of an apartment, excluding external walls, service shafts, exclusive balcony/verandah and exclusive open terrace, but including internal partition walls.",
+   "must_include": [
+    "net usable floor area"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "carpet area means the net usable floor area of an apartment, excluding the area covered by the external walls",
+     "page": 2
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-004"
+  },
+  {
+   "id": "act-013-p",
+   "category": "numeric",
+   "question": "Does a small plot development also have to register? What's the size limit?",
+   "answer": "Where the land does not exceed five hundred square meters (or the apartments do not exceed eight).",
+   "numbers": [
+    {
+     "value": 500,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "where the area of land proposed to be developed does not exceed five hundred square meters",
+     "page": 7
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-013"
+  },
+  {
+   "id": "act-017-p",
+   "category": "numeric",
+   "question": "How much of the buyers' money has to be parked in a separate account?",
+   "answer": "Seventy per cent, to cover the cost of construction and land.",
+   "numbers": [
+    {
+     "value": 70,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "seventy per cent. of the amounts realised for the real estate project from the allottees",
+     "page": 8
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-017"
+  },
+  {
+   "id": "act-020-p",
+   "category": "numeric",
+   "question": "How long does the regulator have to approve a project registration?",
+   "answer": "Within thirty days.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the Authority shall within a period of thirty days",
+     "page": 9
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-020"
+  },
+  {
+   "id": "act-031-p",
+   "category": "numeric",
+   "question": "How big a booking advance can a builder take before a formal agreement?",
+   "answer": "Ten per cent of the cost of the apartment, plot or building.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "A promoter shall not accept a sum more than ten per cent of the cost of the",
+     "page": 14
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-031"
+  },
+  {
+   "id": "act-032-p",
+   "category": "fact",
+   "question": "Can the builder change the common area plans without asking the buyers?",
+   "answer": "Previous written consent of at least two-thirds of the allottees (other than the promoter).",
+   "must_include": [
+    "two-thirds|two thirds|2/3"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "without the previous written consent of at least two-thirds of the allottees",
+     "page": 15
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-032"
+  },
+  {
+   "id": "act-041-p",
+   "category": "fact",
+   "question": "The builder failed to deliver and I want out. What am I owed under the law?",
+   "answer": "Return of the amount paid with interest at the prescribed rate, plus compensation.",
+   "must_include": [
+    "interest",
+    "compensation"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "to return the amount received by him in respect of that apartment",
+     "page": 16
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-041"
+  },
+  {
+   "id": "act-052-p",
+   "category": "fact",
+   "question": "Who is allowed to lodge a complaint with RERA?",
+   "answer": "Any aggrieved person, including an association of allottees or a registered voluntary consumer association.",
+   "must_include": [
+    "aggrieved"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "Any aggrieved person may file a complaint with the Authority or the adjudicating officer",
+     "page": 20
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-052"
+  },
+  {
+   "id": "act-056-p",
+   "category": "numeric",
+   "question": "Before a developer can appeal to the tribunal, how much of the fine must they pay up?",
+   "answer": "At least thirty per cent of the penalty (or more as the Tribunal decides).",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "at least thirty per cent. of the penalty, or such higher percentage as may be determined by the",
+     "page": 24
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-056"
+  },
+  {
+   "id": "act-061-p",
+   "category": "numeric",
+   "question": "What's the fine for selling flats in an unregistered project?",
+   "answer": "Up to ten per cent of the estimated cost of the project.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "If any promoter contravenes the provisions of section 3, he shall be liable to a penalty which may extend up to ten per cent",
+     "page": 28
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-061"
+  },
+  {
+   "id": "act-064-p",
+   "category": "numeric",
+   "question": "What's the per-day fine for an unregistered broker?",
+   "answer": "Ten thousand rupees per day, cumulatively up to five per cent of the cost of the property.",
+   "numbers": [
+    {
+     "value": 10000,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "a penalty of ten thousand rupees for every day during which such default continues",
+     "page": 29
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "act-064"
+  },
+  {
+   "id": "mh-001-p",
+   "category": "multi_hop",
+   "question": "Is the warranty period for defects the same in the contract and in the law?",
+   "answer": "Yes, both set five years from the date of handing over possession.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "brought to the notice of the promoter within a period of 5 (five) years",
+     "page": 14
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "within a period of five years by the allottee from the date of handing over possession",
+     "page": 15
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "mh-001"
+  },
+  {
+   "id": "mh-002-p",
+   "category": "multi_hop",
+   "question": "Handing documents to the residents' association within 30 days: 30 days after which certificate, in the law versus the contract?",
+   "answer": "Within thirty days in both, but the Act counts from the occupancy certificate while the agreement counts from the completion certificate.",
+   "must_include": [
+    "occupancy",
+    "completion"
+   ],
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within thirty days after obtaining the occupancy certificate",
+     "page": 16
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "within thirty days after obtaining the completion certificate",
+     "page": 10
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "mh-002"
+  },
+  {
+   "id": "mh-004-p",
+   "category": "multi_hop",
+   "question": "Who decides disputes under this contract, and who can hold that post?",
+   "answer": "The adjudicating officer, who must be a judicial officer who is or has been a District Judge.",
+   "must_include": [
+    "adjudicating officer",
+    "District Judge"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "failing which the same shall be settled through the adjudicating officer appointed under the Act",
+     "page": 19
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "who is or has been a District Judge",
+     "page": 30
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "mh-004"
+  },
+  {
+   "id": "mh-007-p",
+   "category": "multi_hop",
+   "question": "The slab payments: how many are there and what do they total?",
+   "answer": "Four slab instalments of 15% each, 60% of the balance amount in total.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "15% of the BALANCE AMOUNT - upon casting of first slab",
+     "page": 22
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "15% of the BALANCE AMOUNT - upon casting of fourth slab",
+     "page": 23
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "paraphrase_of": "mh-007"
+  }
+ ]
+}

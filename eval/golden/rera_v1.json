@@ -1,0 +1,3377 @@
+{
+ "name": "rera_v1",
+ "description": "Real-estate golden set: a Bihar RERA proforma agreement for sale (born-digital PDF) and the Real Estate (Regulation and Development) Act, 2016 (scanned gazette copy with a CamScanner OCR text layer). Evidence quotes are machine-checked against the source PDFs by eval/verify_golden.py; `verified` flips to true only after a human has read the answer against the source.",
+ "corpus": "../corpus/rera.manifest.json",
+ "cases": [
+  {
+   "id": "ag-001",
+   "category": "fact",
+   "question": "Which Act does the agreement for sale define as the 'Act'?",
+   "answer": "The Real Estate (Regulation and Development) Act, 2016 (16 of 2016).",
+   "must_include": [
+    "Real Estate (Regulation and Development) Act"
+   ],
+   "numbers": [
+    {
+     "value": 2016,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "means the Real Estate (Regulation and Development) Act, 2016 (16 of 2016)",
+     "page": 2
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-002",
+   "category": "fact",
+   "question": "Who is the 'Appropriate Government' under the agreement for sale?",
+   "answer": "The State Government.",
+   "must_include": [
+    "State Government"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Appropriate Government means the State Government",
+     "page": 2
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-003",
+   "category": "fact",
+   "question": "Which Rules does the agreement mean when it says 'Rules'?",
+   "answer": "The Bihar State Real Estate (Regulation and Development) (General) Rules, 2017.",
+   "must_include": [
+    "Bihar"
+   ],
+   "numbers": [
+    {
+     "value": 2017,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "means the Bihar State Real Estate (Regulation and Development) (General) Rules, 2017",
+     "page": 2
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-004",
+   "category": "fact",
+   "question": "Which section of the Act must the promoter comply with before changing the approved plans?",
+   "answer": "Section 14 of the Act.",
+   "numbers": [
+    {
+     "value": 14,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "shall not make any changes to these approved plans except in strict compliance with section 14 of the Act",
+     "page": 3
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-005",
+   "category": "fact",
+   "question": "Where in the Act are the 'Common Areas' referred to in the agreement described?",
+   "answer": "Clause (n) of Section 2 of the Act.",
+   "must_include": [
+    "clause"
+   ],
+   "numbers": [
+    {
+     "value": 2,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "as described under clause (n) of Section 2 of the Act",
+     "page": 3
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-006",
+   "category": "numeric",
+   "question": "If the final carpet area turns out smaller, within how many days must the promoter refund the excess money?",
+   "answer": "Within forty-five days, with annual interest at the rate prescribed in the Rules.",
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "If there is reduction in the carpet area then the promoter shall refund the excess money paid by Allottee within forth-five days",
+     "page": 6
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-007",
+   "category": "fact",
+   "question": "At what rate is interest paid on excess money refunded after a carpet-area reduction?",
+   "answer": "Annual interest at the rate prescribed in the Rules, from the date the excess was paid.",
+   "must_include": [
+    "prescribed",
+    "Rules"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "with annual interest at the rate prescribed in the Rules, from the date when such an excess amount was paid by the Allottee",
+     "page": 6
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-008",
+   "category": "fact",
+   "question": "If the carpet area increases, when can the promoter ask the allottee to pay for it?",
+   "answer": "At the next milestone of the payment plan in Schedule C.",
+   "must_include": [
+    "milestone"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter may demand that from the Allottee as per the next milestone of the payment plan",
+     "page": 6
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-009",
+   "category": "fact",
+   "question": "At what rate are carpet-area monetary adjustments made?",
+   "answer": "At the same rate per square feet as agreed in para 1.2 of the agreement.",
+   "must_include": [
+    "same rate"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "All these monetary adjustments shall be made at the same rate per square feet as agreed in para 1.2 of this Agreement",
+     "page": 6
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-010",
+   "category": "fact",
+   "question": "Is the total price in the agreement escalation-free?",
+   "answer": "Yes, except for increases in development charges or other charges levied by the competent authority, which the allottee agrees to pay.",
+   "must_include": [
+    "escalation-free|escalation free",
+    "development charges|competent authority"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "The Total price is escalation-free, save and except increases which the Allottee hereby agrees to pay",
+     "page": 5
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-011",
+   "category": "fact",
+   "question": "Can an increase in taxes after the scheduled completion date be charged to the allottee?",
+   "answer": "No. Tax increases after the scheduled completion date (including any extension) shall not be charged to the allottee.",
+   "must_include": [
+    "not be charged|shall not|cannot|not charged|not payable|not liable"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "if there is any increase in the taxes after the expiry of the scheduled date of completion of the project",
+     "page": 5
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-012",
+   "category": "fact",
+   "question": "Where is the allottee's payment plan set out?",
+   "answer": "In Schedule C (the Payment Plan).",
+   "must_include": [
+    "Schedule C"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "shall make the payment as per the payment plan set out in Schedule C",
+     "page": 5
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-013",
+   "category": "fact",
+   "question": "Can a rebate for early payment be withdrawn once the promoter has granted it?",
+   "answer": "No. The promoter may allow a rebate at its sole discretion, but once granted it is not subject to revision or withdrawal.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "The Promoter may allow, in its sole discretion, a rebate for early payments of installments",
+     "page": 5
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "be subject to any revision/withdrawal, once granted to an Allottee by the Promoter",
+     "page": 6
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-014",
+   "category": "fact",
+   "question": "Within what period must the allottee take possession after the promoter offers it?",
+   "answer": "Within two months from the date of issue of the occupancy certificate.",
+   "must_include": [
+    "month"
+   ],
+   "numbers": [
+    {
+     "value": 2,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "to be taken within two months from the date of issue of occupancy certificate",
+     "page": 9
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-015",
+   "category": "numeric",
+   "question": "If force majeure makes the project impossible, within how many days must the promoter refund the allottee?",
+   "answer": "Within 45 days; the allotment stands terminated and the entire amount received is refunded.",
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter shall refund to the Allottee the entire amount received by the promoter from the allotment within 45 days",
+     "page": 9
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-016",
+   "category": "numeric",
+   "question": "How much advance notice must the promoter give before terminating an allotment because of force majeure?",
+   "answer": "At least thirty days before the termination.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "The promoter shall intimate the allottee about such termination at least thirty days prior to such termination",
+     "page": 9
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-017",
+   "category": "fact",
+   "question": "Which events count as force majeure in the agreement?",
+   "answer": "War, flood, drought, fire, cyclone, earthquake or any other calamity caused by nature affecting regular development.",
+   "must_include": [
+    "war",
+    "flood",
+    "earthquake"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "unless there is delay or failure due to war, flood, drought, fire, cyclone, earthquake or any other calamity caused by nature",
+     "page": 9
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-018",
+   "category": "numeric",
+   "question": "In the absence of local law, within how long must the conveyance deed be executed after the occupancy certificate?",
+   "answer": "Within 3 months from the date of issue of the occupancy certificate.",
+   "must_include": [
+    "month"
+   ],
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the conveyance deed in favour of the allottee shall be carried out by the promoter within 3 months from the date of issue of occupancy certificate",
+     "page": 10
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-019",
+   "category": "numeric",
+   "question": "If the allottee cancels without any fault of the promoter, what can the promoter keep and when is the rest returned?",
+   "answer": "The promoter may forfeit the booking amount; the balance must be returned within 45 days of cancellation.",
+   "must_include": [
+    "booking amount"
+   ],
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter herein is entitled to forfeit the booking amount paid for the allotment",
+     "page": 10
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-020",
+   "category": "numeric",
+   "question": "Absent a local law, within how many days must the promoter hand over documents and plans to the association under the agreement?",
+   "answer": "Within thirty days after obtaining the completion certificate.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "within thirty days after obtaining the completion certificate",
+     "page": 10
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-021",
+   "category": "fact",
+   "question": "Is the allottee's claim for compensation due to defective land title barred by limitation?",
+   "answer": "No, it is not barred by limitation under any law.",
+   "must_include": [
+    "not"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "shall not be barred by limitation provided under any law for the time being in force",
+     "page": 10
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-022",
+   "category": "fact",
+   "question": "If possession is delayed and the allottee does not withdraw, what does the promoter owe?",
+   "answer": "Interest at the rate prescribed in the Rules for every month of delay until possession, paid within forty-five days of becoming due.",
+   "must_include": [
+    "interest",
+    "month"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the Promoter shall pay the Allottee interest at the rate prescribed in the Rules for every month of delay",
+     "page": 11
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-023",
+   "category": "fact",
+   "question": "What does 'ready to move in possession' mean in the agreement?",
+   "answer": "The apartment is habitable and complete in all respects, with all agreed specifications, amenities and facilities, and has an occupation and completion certificate.",
+   "must_include": [
+    "habitable"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "ready to move in possession shall mean that the apartment shall be in a habitable condition which is complete in all respects",
+     "page": 12
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-024",
+   "category": "fact",
+   "question": "When is the promoter considered to be in default under the agreement?",
+   "answer": "If it fails to give ready-to-move-in possession within the agreed time (or complete the project as disclosed at registration), or if its business is discontinued due to suspension or revocation of registration.",
+   "must_include": [
+    "possession",
+    "suspension|revocation|revoked|suspended"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Promoter fails to provide ready to move in possession of the",
+     "page": 12
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "Discontinuance of the Promoter's business as a developer on account of suspension or revocation of his registration",
+     "page": 13
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-025",
+   "category": "fact",
+   "question": "What options does the allottee have if the promoter defaults?",
+   "answer": "Stop making further payments until milestones are met, or terminate the agreement and get a full refund with interest within forty-five days.",
+   "must_include": [
+    "stop",
+    "terminat"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Stop making further payments to Promoter as demanded by the Promoter",
+     "page": 13
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "The Allottee shall have the option of terminating the Agreement",
+     "page": 13
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-026",
+   "category": "fact",
+   "question": "If the allottee misses payments, what interest does the allottee pay?",
+   "answer": "Interest on the unpaid amount at the rate prescribed in the Rules.",
+   "must_include": [
+    "prescribed"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the allottee shall be liable to pay interest to the promoter on the unpaid amount at the rate prescribed in the Rules",
+     "page": 13
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-027",
+   "category": "fact",
+   "question": "When the promoter cancels an allotment for the allottee's default, what is deducted from the refund?",
+   "answer": "The booking amount and the interest liabilities.",
+   "must_include": [
+    "booking amount",
+    "interest"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "refund the money paid to him by the allottee by deducting the booking amount and the interest liabilities",
+     "page": 13
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-028",
+   "category": "numeric",
+   "question": "According to the agreement for sale, within how many years of possession must a structural defect be reported to the promoter?",
+   "answer": "Within 5 (five) years from the date of handing over possession.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "brought to the notice of the promoter within a period of 5 (five) years by the Allottee from the date of handing over possession",
+     "page": 14
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-029",
+   "category": "numeric",
+   "question": "Under the agreement, how many days does the promoter have to rectify a reported defect?",
+   "answer": "30 (thirty) days, without further charge.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "within 30 (thirty) days, and in the event of promoter's failure to rectify such defects within such time",
+     "page": 14
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-030",
+   "category": "fact",
+   "question": "Who pays for maintaining essential services before the association of allottees takes over?",
+   "answer": "The promoter provides and maintains them; the cost is included in the Total Price.",
+   "must_include": [
+    "Total Price"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "The cost of such maintenance has been included in the Total Price",
+     "page": 14
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-031",
+   "category": "fact",
+   "question": "What can the basements and service areas be used for?",
+   "answer": "Parking spaces and services such as electric sub-station, transformer, DG set rooms, underground water tanks, pump rooms, maintenance rooms and fire-fighting equipment.",
+   "must_include": [
+    "parking"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "shall be earmarked for purposes such as parking spaces and services including but not limited to electric sub-station",
+     "page": 14
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-032",
+   "category": "fact",
+   "question": "Is the allottee allowed to put a signboard or neon light on the building facade?",
+   "answer": "No.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "not put any sign-board/name -plate, neon light, publicity material or advertisement material",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-033",
+   "category": "fact",
+   "question": "Can the allottee remove a load-bearing wall of the apartment?",
+   "answer": "No, the allottee shall not remove any wall, including outer and load-bearing walls.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "The Allottee shall also not remove any wall, including the outer and load bearing wall",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-034",
+   "category": "fact",
+   "question": "After executing the agreement, can the promoter mortgage the apartment?",
+   "answer": "No. Any such mortgage or charge would not affect the allottee's rights.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "After the promoter executes this Agreement he shall not mortgage or create a charge on the",
+     "page": 16
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-035",
+   "category": "numeric",
+   "question": "Within how many days must the allottee sign and return the agreement after receiving it?",
+   "answer": "Within 30 (thirty) days from the date of receipt.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "along with the payments due as stipulated in the payment plan within 30 (thirty) days from the date of receipt by the Allottee",
+     "page": 16
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-036",
+   "category": "fact",
+   "question": "If the allottee never signs the agreement despite a notice, what happens to the money already deposited?",
+   "answer": "The application is cancelled and all sums, including the booking amount, are returned without any interest or compensation.",
+   "must_include": [
+    "without"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "including the booking amount shall be returned to the Allottee without any interest or compensation whatsoever",
+     "page": 16
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-037",
+   "category": "fact",
+   "question": "How can the agreement for sale be amended?",
+   "answer": "Only through written consent of the parties.",
+   "must_include": [
+    "written consent"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "This Agreement may only be amended through written consent of the Parties",
+     "page": 17
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-038",
+   "category": "fact",
+   "question": "How is an allottee's proportionate share of common payments calculated?",
+   "answer": "In the proportion that the apartment's carpet area bears to the total carpet area of all apartments in the project.",
+   "must_include": [
+    "carpet area"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the proportion which the carpet area of the [Apartment/Plot] bears to the total carpet area of all the [Apartments/Plot] in the Project",
+     "page": 18
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-039",
+   "category": "fact",
+   "question": "How must notices between the allottee and the promoter be sent?",
+   "answer": "By registered post to the addresses specified in the agreement.",
+   "must_include": [
+    "registered post"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "if sent to the Allottee or the Promoter by Registered post",
+     "page": 18
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-040",
+   "category": "fact",
+   "question": "With joint allottees, to whom does the promoter send communications?",
+   "answer": "To the allottee whose name appears first, at that person's address.",
+   "must_include": [
+    "first"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "to the Allottee whose name appears first and at the address given by him/her",
+     "page": 19
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-041",
+   "category": "fact",
+   "question": "How are disputes under the agreement resolved?",
+   "answer": "Amicably by mutual discussion, failing which through the adjudicating officer appointed under the Act.",
+   "must_include": [
+    "adjudicating officer"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "failing which the same shall be settled through the adjudicating officer appointed under the Act",
+     "page": 19
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-042",
+   "category": "fact",
+   "question": "Which payment instruments can the allottee use?",
+   "answer": "A/C payee cheque, demand draft, banker's cheque or online payment.",
+   "must_include": [
+    "cheque"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "through A/C Payee cheque/demand",
+     "page": 7
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "draft/bankers cheque or online payment (as applicable)",
+     "page": 8
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-043",
+   "category": "fact",
+   "question": "Which laws must an allottee living outside India comply with for payments?",
+   "answer": "The Foreign Exchange Management Act, 1999 and the Reserve Bank of India Act, 1934, and rules made under them.",
+   "must_include": [
+    "Foreign Exchange Management"
+   ],
+   "numbers": [
+    {
+     "value": 1999,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Foreign Exchange Management Act, 1999, Reserve Bank of India Act, 1934",
+     "page": 8
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-044",
+   "category": "fact",
+   "question": "In whose name does the promoter issue payment receipts when a third party pays?",
+   "answer": "Only in favour of the allottee.",
+   "must_include": [
+    "allottee"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter shall be issuing the payment receipts in favour of the Allottee only",
+     "page": 8
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-045",
+   "category": "fact",
+   "question": "Does an earlier allotment letter limit the allottee's rights under the agreement for sale?",
+   "answer": "No. Documents signed before the agreement shall not be construed to limit the allottee's rights.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "shall not be construed to limit the rights and interests of the allottee under the Agreement for Sale",
+     "page": 19
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-046",
+   "category": "table",
+   "question": "What is the land area of the project in Schedule A?",
+   "answer": "12600 square feet.",
+   "numbers": [
+    {
+     "value": 12600,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "situated on project land admeasuring 12600 Square Feet",
+     "page": 21
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-047",
+   "category": "table",
+   "question": "In the payment plan, what share of the balance amount is due at the time of foundation?",
+   "answer": "20% of the balance amount.",
+   "numbers": [
+    {
+     "value": 20,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "20% of the BALANCE AMOUNT - at the time of foundation",
+     "page": 22
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-048",
+   "category": "table",
+   "question": "What percentage of the balance amount is payable on casting of the first slab?",
+   "answer": "15% of the balance amount.",
+   "numbers": [
+    {
+     "value": 15,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "15% of the BALANCE AMOUNT - upon casting of first slab",
+     "page": 22
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-049",
+   "category": "table",
+   "question": "What percentage of the balance amount is payable at the time of possession?",
+   "answer": "10% of the balance amount.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "10% of BALANCE AMOUNT - At the time of possession",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-050",
+   "category": "table",
+   "question": "What instalment is due after the brick work is completed?",
+   "answer": "10% of the balance amount.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "10% of the BALANCE AMOUNT - After completion of brick work",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-051",
+   "category": "table",
+   "question": "How is the 'BALANCE AMOUNT' defined in the payment plan?",
+   "answer": "The total amount minus the booking amount.",
+   "must_include": [
+    "booking amount"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the BALANCE AMOUNT means the total amount mentioned in Point",
+     "page": 22
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-052",
+   "category": "table",
+   "question": "What concrete grade is specified for the building structure?",
+   "answer": "RCC, M20 or M25 as suggested by the structure designer.",
+   "must_include": [
+    "M20",
+    "M25"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Structure - RCC (M20 or M25) as per structure designer suggestion",
+     "page": 23
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "ag-053",
+   "category": "table",
+   "question": "What size are the ceramic floor tiles?",
+   "answer": "16\" x 16\" or 20\" x 20\" ceramic tiles.",
+   "numbers": [
+    {
+     "value": 16,
+     "tolerance": 0
+    },
+    {
+     "value": 20,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Flooring - 16\" X 16\" or 20\" X 20\" ceramic tiles",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-054",
+   "category": "table",
+   "question": "What mortar ratio is used for brick work in a 10 inch wall?",
+   "answer": "1:6.",
+   "must_include": [
+    "1:6"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Brick Work - 1:6 in 10 inch wall & 1:5 in 5 inch wall",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-055",
+   "category": "table",
+   "question": "How high is the ceramic tile dado in the bathrooms?",
+   "answer": "7 feet.",
+   "numbers": [
+    {
+     "value": 7,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Bathroom - 7 feet DADO of good quality Ceramic Tiles",
+     "page": 24
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-056",
+   "category": "table",
+   "question": "What kitchen platform is specified?",
+   "answer": "A granite top with a 2 feet dado of ceramic tiles.",
+   "must_include": [
+    "granite"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Kitchen - Granite Top with 2 feet DADO",
+     "page": 24
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-057",
+   "category": "table",
+   "question": "What windows are provided in the apartment?",
+   "answer": "Aluminium section sliding windows with glass.",
+   "must_include": [
+    "alumin"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Windows - Aluminum section sliding windows with glass",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-058",
+   "category": "table",
+   "question": "How many passengers can the lift in each block carry?",
+   "answer": "Six passengers (one lift per block).",
+   "numbers": [
+    {
+     "value": 6,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Each Block one Lift (Six Passengers)",
+     "page": 24
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-059",
+   "category": "table",
+   "question": "What generator backup is provided for each flat?",
+   "answer": "500 watts, for the flat only.",
+   "numbers": [
+    {
+     "value": 500,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Generator Facility (500 Watts) only for Flat",
+     "page": 24
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-060",
+   "category": "table",
+   "question": "Who has to arrange the separate electricity meter for each unit?",
+   "answer": "The purchaser.",
+   "must_include": [
+    "purchaser|allottee|buyer"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "A separate electric Meter for each unit has to be arranged by the purchaser",
+     "page": 24
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-061",
+   "category": "table",
+   "question": "What plumbing is specified?",
+   "answer": "Concealed plumbing with PPR and first quality CP fittings.",
+   "must_include": [
+    "concealed"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Concealed plumbing with PPR & First Quality CP fittings",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "ag-062",
+   "category": "table",
+   "question": "What is used for the internal wall finish?",
+   "answer": "Putty with cement primer (excluding bathroom and kitchen).",
+   "must_include": [
+    "putty"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "Internal - Putty with Cement Primer excluding",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-001",
+   "category": "fact",
+   "question": "On what date did the RERA Act receive the President's assent?",
+   "answer": "25th March 2016.",
+   "must_include": [
+    "March"
+   ],
+   "numbers": [
+    {
+     "value": 25,
+     "tolerance": 0
+    },
+    {
+     "value": 2016,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "received the assent of the President on the 25th March, 2016",
+     "page": 1
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-002",
+   "category": "fact",
+   "question": "What is the Act number of the Real Estate (Regulation and Development) Act?",
+   "answer": "Act No. 16 of 2016.",
+   "numbers": [
+    {
+     "value": 16,
+     "tolerance": 0
+    },
+    {
+     "value": 2016,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "No. 16 OF 2016",
+     "page": 1
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-003",
+   "category": "fact",
+   "question": "Which State did the Act originally not extend to?",
+   "answer": "The State of Jammu and Kashmir.",
+   "must_include": [
+    "Jammu"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "It extends to the whole of India except the State of Jammu and Kashmir",
+     "page": 1
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-004",
+   "category": "fact",
+   "question": "How does the Act define 'carpet area'?",
+   "answer": "The net usable floor area of an apartment, excluding external walls, service shafts, exclusive balcony/verandah and exclusive open terrace, but including internal partition walls.",
+   "must_include": [
+    "net usable floor area"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "carpet area means the net usable floor area of an apartment, excluding the area covered by the external walls",
+     "page": 2
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-005",
+   "category": "fact",
+   "question": "Does carpet area include the area under internal partition walls?",
+   "answer": "Yes.",
+   "must_include": [
+    "yes|includ"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "but includes the area covered by the internal partition walls of the apartment",
+     "page": 2
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-006",
+   "category": "fact",
+   "question": "How does the Act define a 'garage'?",
+   "answer": "A place within a project with a roof and walls on three sides for parking any vehicle, not including unenclosed or uncovered parking such as open parking areas.",
+   "must_include": [
+    "roof",
+    "three sides"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "having a roof and walls on three sides for parking any vehicle",
+     "page": 4
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-007",
+   "category": "fact",
+   "question": "Who is included in 'family' under the Act?",
+   "answer": "Husband, wife, minor son and unmarried daughter wholly dependent on a person.",
+   "must_include": [
+    "husband",
+    "wife",
+    "minor son",
+    "unmarried daughter"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "includes husband, wife, minor son and unmarried daughter wholly dependent on a person",
+     "page": 4
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-008",
+   "category": "fact",
+   "question": "What does 'day' mean in the Act?",
+   "answer": "A working day in the State or Union territory, as notified by the appropriate Government.",
+   "must_include": [
+    "working day"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "day means the working day, in the concerned State or Union territory",
+     "page": 3
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-009",
+   "category": "fact",
+   "question": "Is standing timber 'immovable property' under the Act?",
+   "answer": "No. Immovable property excludes standing timber, standing crops or grass.",
+   "must_include": [
+    "not|no|exclud"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "but not standing timber, standing crops or grass",
+     "page": 4
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-010",
+   "category": "fact",
+   "question": "How is the interest rate an allottee pays on default related to the rate the promoter pays?",
+   "answer": "They are equal: the rate charged to a defaulting allottee equals the rate the promoter must pay the allottee on default.",
+   "must_include": [
+    "equal|same"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be equal to the rate of interest which the promoter shall be liable to pay the allottee",
+     "page": 4
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-011",
+   "category": "fact",
+   "question": "Who counts as an 'engineer' under the Act?",
+   "answer": "A person with a bachelor's degree or equivalent from an AICTE-recognised institution or a recognised university, or registered as an engineer under any law.",
+   "must_include": [
+    "bachelor"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "a person who possesses a bachelor's degree or equivalent from an institution recognised by the All India Council",
+     "page": 4
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-012",
+   "category": "fact",
+   "question": "Name some works included in 'external development works'.",
+   "answer": "Roads and road systems, landscaping, water supply, sewerage and drainage, electricity supply transformer, sub-station, solid waste management and disposal.",
+   "must_include": [
+    "roads",
+    "water supply"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "includes roads and road systems landscaping, water supply",
+     "page": 4
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-013",
+   "category": "numeric",
+   "question": "Up to what land area is a project exempt from RERA registration?",
+   "answer": "Where the land does not exceed five hundred square meters (or the apartments do not exceed eight).",
+   "numbers": [
+    {
+     "value": 500,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "where the area of land proposed to be developed does not exceed five hundred square meters",
+     "page": 7
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-014",
+   "category": "numeric",
+   "question": "Up to how many apartments can a project have and still not need registration?",
+   "answer": "Eight apartments, inclusive of all phases.",
+   "numbers": [
+    {
+     "value": 8,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the number of apartments proposed to be developed does not exceed eight inclusive of all phases",
+     "page": 7
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-015",
+   "category": "numeric",
+   "question": "Within what period did promoters of ongoing projects have to apply for registration?",
+   "answer": "Within three months from the date of commencement of the Act.",
+   "must_include": [
+    "month"
+   ],
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "make an application to the Authority for registration of the said project within a period of three months",
+     "page": 7
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-016",
+   "category": "fact",
+   "question": "How is a project developed in phases treated for registration?",
+   "answer": "Each phase is a stand-alone real estate project and needs its own registration.",
+   "must_include": [
+    "phase"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "every such phase shall be considered a stand alone real estate project",
+     "page": 7
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-017",
+   "category": "numeric",
+   "question": "What share of the money collected from allottees must be deposited in a separate bank account?",
+   "answer": "Seventy per cent, to cover the cost of construction and land.",
+   "numbers": [
+    {
+     "value": 70,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "seventy per cent. of the amounts realised for the real estate project from the allottees",
+     "page": 8
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-018",
+   "category": "fact",
+   "question": "Who must certify withdrawals from the project's separate account?",
+   "answer": "An engineer, an architect and a chartered accountant in practice.",
+   "must_include": [
+    "engineer",
+    "architect",
+    "chartered accountant"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "certified by an engineer, an architect and a chartered accountant in practice",
+     "page": 8
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-019",
+   "category": "numeric",
+   "question": "Within how many months after each financial year must the promoter's accounts be audited?",
+   "answer": "Within six months.",
+   "numbers": [
+    {
+     "value": 6,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "get his accounts audited within six months after the end of every financial year",
+     "page": 8
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-020",
+   "category": "numeric",
+   "question": "Within how many days must the Authority grant or reject a registration application?",
+   "answer": "Within thirty days.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the Authority shall within a period of thirty days",
+     "page": 9
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-021",
+   "category": "fact",
+   "question": "What happens if the Authority neither grants nor rejects a registration application in time?",
+   "answer": "The project is deemed registered, and a registration number and login are provided within seven days.",
+   "must_include": [
+    "deemed"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the project shall be deemed to have been registered",
+     "page": 9
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-022",
+   "category": "numeric",
+   "question": "For how long in aggregate can the Authority extend a registration without promoter default?",
+   "answer": "Not more than one year in aggregate.",
+   "must_include": [
+    "year"
+   ],
+   "numbers": [
+    {
+     "value": 1,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "which shall, in aggregate, not exceed a period of one year",
+     "page": 9
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-023",
+   "category": "numeric",
+   "question": "How much written notice must the Authority give before revoking a registration?",
+   "answer": "Not less than thirty days.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "unless the Authority has given to the promoter not less than thirty days notice, in writing",
+     "page": 10
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-024",
+   "category": "fact",
+   "question": "What happens to the project bank account when a registration is revoked?",
+   "answer": "The Authority directs the bank to freeze it, and later de-freeze it to complete the remaining works.",
+   "must_include": [
+    "freeze|frozen"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "to freeze the account",
+     "page": 10
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-025",
+   "category": "fact",
+   "question": "After a registration is revoked, who has the first right of refusal to finish the remaining works?",
+   "answer": "The association of allottees.",
+   "must_include": [
+    "association of allottees"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the association of allottees shall have the first right of refusal",
+     "page": 11
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-026",
+   "category": "fact",
+   "question": "Does a real estate agent need a separate registration for every project in a State?",
+   "answer": "No, a single registration covers the entire State or Union territory.",
+   "must_include": [
+    "single"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "grant a single registration to the real estate agent for the entire State",
+     "page": 11
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-027",
+   "category": "fact",
+   "question": "What must a registered real estate agent quote in every sale they facilitate?",
+   "answer": "Their registration number.",
+   "must_include": [
+    "registration number"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "which shall be quoted by the real estate agent in every sale facilitated by him",
+     "page": 11
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-028",
+   "category": "fact",
+   "question": "How often must the promoter update the list of apartments booked on the Authority's website?",
+   "answer": "Quarterly.",
+   "must_include": [
+    "quarter"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "quarterly up-to-date the list of number and types of apartments or plots",
+     "page": 12
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-029",
+   "category": "fact",
+   "question": "What must every advertisement or prospectus of a registered project mention?",
+   "answer": "The Authority's website address where the project details are entered, and the registration number.",
+   "must_include": [
+    "website"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall mention prominently the website address of the Authority",
+     "page": 12
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-030",
+   "category": "numeric",
+   "question": "In the absence of local laws, within what time must the association of allottees be formed?",
+   "answer": "Within three months of a majority of allottees having booked.",
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be formed within a period of three months of the majority of allottees having booked",
+     "page": 13
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-031",
+   "category": "numeric",
+   "question": "What is the most a promoter can take as advance before a registered agreement for sale?",
+   "answer": "Ten per cent of the cost of the apartment, plot or building.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "A promoter shall not accept a sum more than ten per cent of the cost of the",
+     "page": 14
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-032",
+   "category": "fact",
+   "question": "Whose consent does the promoter need to alter the sanctioned plans for common areas?",
+   "answer": "Previous written consent of at least two-thirds of the allottees (other than the promoter).",
+   "must_include": [
+    "two-thirds|two thirds|2/3"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "without the previous written consent of at least two-thirds of the allottees",
+     "page": 15
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-033",
+   "category": "fact",
+   "question": "For consent purposes, how is someone who booked several apartments counted?",
+   "answer": "As one allottee only.",
+   "must_include": [
+    "one"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be considered as one allottee only",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-034",
+   "category": "numeric",
+   "question": "Under the Act, within what period after possession can an allottee report structural defects?",
+   "answer": "Within five years from the date of handing over possession.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within a period of five years by the allottee from the date of handing over possession",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-035",
+   "category": "fact",
+   "question": "Can a promoter transfer majority rights in a project to a third party on its own?",
+   "answer": "No. It needs prior written consent of two-thirds of the allottees and prior written approval of the Authority.",
+   "must_include": [
+    "two-third|two third|2/3",
+    "Authority"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "without obtaining prior written consent from two-third allottees",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-036",
+   "category": "fact",
+   "question": "Does a permitted transfer to a new promoter extend the time to complete the project?",
+   "answer": "No.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall not result in extension of time to the intending promoter",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-037",
+   "category": "fact",
+   "question": "Which insurances must the promoter obtain?",
+   "answer": "Insurance of the title of the land and building, and of the construction of the project (and others notified).",
+   "must_include": [
+    "title",
+    "construction"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "title of the land and building as a part of the real estate project",
+     "page": 15
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-038",
+   "category": "fact",
+   "question": "When is the insurance transferred to the allottee?",
+   "answer": "At the time the promoter enters into an agreement for sale with the allottee.",
+   "must_include": [
+    "agreement for sale"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "at the time of promoter entering into an agreement for sale with the allottee",
+     "page": 16
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-039",
+   "category": "numeric",
+   "question": "Under the Act, in the absence of local law, how soon after the occupancy certificate must the conveyance deed be executed?",
+   "answer": "Within three months.",
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within three months from date of issue of occupancy certificate",
+     "page": 16
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-040",
+   "category": "numeric",
+   "question": "Under section 17, within how many days must documents and plans be handed to the association absent a local law?",
+   "answer": "Within thirty days after obtaining the occupancy certificate.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within thirty days after obtaining the occupancy certificate",
+     "page": 16
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-041",
+   "category": "fact",
+   "question": "What does section 18 entitle an allottee to if they withdraw after the promoter fails to deliver?",
+   "answer": "Return of the amount paid with interest at the prescribed rate, plus compensation.",
+   "must_include": [
+    "interest",
+    "compensation"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "to return the amount received by him in respect of that apartment",
+     "page": 16
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-042",
+   "category": "numeric",
+   "question": "Within how many months of the occupancy certificate must an allottee take physical possession?",
+   "answer": "Within two months.",
+   "numbers": [
+    {
+     "value": 2,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within a period of two months of the occupancy certificate",
+     "page": 17
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-043",
+   "category": "fact",
+   "question": "Must allottees take part in forming an association of allottees?",
+   "answer": "Yes, every allottee shall participate in forming the association, society or co-operative.",
+   "must_include": [
+    "yes|shall|must"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall participate towards the formation of an association or society",
+     "page": 17
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-044",
+   "category": "numeric",
+   "question": "Within what time after the Act came into force must the Real Estate Regulatory Authority be established?",
+   "answer": "Within one year.",
+   "must_include": [
+    "year"
+   ],
+   "numbers": [
+    {
+     "value": 1,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "coming into force of this Act, by notification, establish an Authority to be known as the",
+     "page": 18
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-045",
+   "category": "numeric",
+   "question": "Apart from the Chairperson, what is the minimum number of whole-time Members of the Authority?",
+   "answer": "Not less than two.",
+   "numbers": [
+    {
+     "value": 2,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "Authority shall consist of a Chairperson and not less than two whole time",
+     "page": 18
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-046",
+   "category": "numeric",
+   "question": "How many years of experience must the Chairperson of the Authority have?",
+   "answer": "At least twenty years.",
+   "numbers": [
+    {
+     "value": 20,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "professional experience of at-least twenty years in case of the Chairperson",
+     "page": 18
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-047",
+   "category": "numeric",
+   "question": "What is the term of office of the Authority's Chairperson and Members?",
+   "answer": "Up to five years, or until age sixty-five, whichever is earlier.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall hold office for a term not exceeding five years from the date on which they enter upon their office",
+     "page": 18
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-048",
+   "category": "fact",
+   "question": "Can the Chairperson of the Authority be re-appointed?",
+   "answer": "No.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall not be eligible for re-appointment",
+     "page": 25
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-049",
+   "category": "numeric",
+   "question": "How much notice must a Member give to resign from the Authority?",
+   "answer": "Not less than three months, in writing to the appropriate Government.",
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "notice of not less than three months",
+     "page": 19
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-050",
+   "category": "numeric",
+   "question": "Within how many days should the Authority dispose of questions before it?",
+   "answer": "Within sixty days from receipt of the application, or record reasons in writing.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the Authority shall dispose of the same within a period of sixty days from the date of receipt of the application",
+     "page": 20
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-051",
+   "category": "fact",
+   "question": "Who has the casting vote at an Authority meeting when votes are tied?",
+   "answer": "The Chairperson, or in his absence the person presiding.",
+   "must_include": [
+    "Chairperson|presiding"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "the Chairperson or in his absence, the person presiding shall have a second or casting vote",
+     "page": 20
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-052",
+   "category": "fact",
+   "question": "Who can file a complaint with the Authority or the adjudicating officer?",
+   "answer": "Any aggrieved person, including an association of allottees or a registered voluntary consumer association.",
+   "must_include": [
+    "aggrieved"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "Any aggrieved person may file a complaint with the Authority or the adjudicating officer",
+     "page": 20
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-053",
+   "category": "fact",
+   "question": "Who chairs the Central Advisory Council?",
+   "answer": "The Union Minister in charge of the Ministry dealing with Housing, ex officio.",
+   "must_include": [
+    "Minister",
+    "Housing"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "dealing with Housing shall be the ex officio Chairperson",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-054",
+   "category": "numeric",
+   "question": "How many State Government representatives sit on the Central Advisory Council?",
+   "answer": "Five, selected by rotation.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "five representatives of State Governments to be selected by rotation",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-055",
+   "category": "numeric",
+   "question": "At most how many members represent industry, consumers and others on the Central Advisory Council?",
+   "answer": "Not more than ten.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "not more than ten members to represent the interests of real estate industry",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-056",
+   "category": "numeric",
+   "question": "What minimum share of the penalty must a promoter deposit before its appeal is heard by the Appellate Tribunal?",
+   "answer": "At least thirty per cent of the penalty (or more as the Tribunal decides).",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "at least thirty per cent. of the penalty, or such higher percentage as may be determined by the",
+     "page": 24
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-057",
+   "category": "numeric",
+   "question": "Within how many days must an appeal to the Appellate Tribunal be filed?",
+   "answer": "Within sixty days from receiving a copy of the direction, order or decision.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be preferred within a period of sixty days from the date on which a copy of the direction",
+     "page": 24
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-058",
+   "category": "fact",
+   "question": "What is the minimum composition of each bench of the Appellate Tribunal?",
+   "answer": "At least one Judicial Member and one Administrative or Technical Member.",
+   "must_include": [
+    "Judicial"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "Every bench of the Appellate Tribunal shall consist of at least one Judicial Member",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-059",
+   "category": "numeric",
+   "question": "Up to what age can a former High Court judge serve as Chairperson of the Appellate Tribunal?",
+   "answer": "Sixty-seven years.",
+   "numbers": [
+    {
+     "value": 67,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "he shall not hold office after he has attained the age of sixty-seven years",
+     "page": 25
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-060",
+   "category": "numeric",
+   "question": "Within how many days can a party appeal to the High Court against an Appellate Tribunal order?",
+   "answer": "Within sixty days from communication of the decision or order.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "file an appeal to the High Court, within a period of sixty days from the date of communication",
+     "page": 28
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-061",
+   "category": "numeric",
+   "question": "What is the maximum penalty for a promoter who contravenes section 3 (registration)?",
+   "answer": "Up to ten per cent of the estimated cost of the project.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "If any promoter contravenes the provisions of section 3, he shall be liable to a penalty which may extend up to ten per cent",
+     "page": 28
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-062",
+   "category": "numeric",
+   "question": "What maximum imprisonment can a promoter face for continuing to violate section 3?",
+   "answer": "Up to three years, or a fine up to a further ten per cent of the estimated cost, or both.",
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "with imprisonment for a term which may extend up to three years",
+     "page": 28
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-063",
+   "category": "numeric",
+   "question": "What is the maximum penalty for a promoter who gives false information in the registration application?",
+   "answer": "Up to five per cent of the estimated cost of the project.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "If any promoter provides false information or contravenes the provisions of section 4",
+     "page": 29
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-064",
+   "category": "numeric",
+   "question": "What daily penalty applies to a real estate agent who contravenes section 9 or 10?",
+   "answer": "Ten thousand rupees per day, cumulatively up to five per cent of the cost of the property.",
+   "numbers": [
+    {
+     "value": 10000,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "a penalty of ten thousand rupees for every day during which such default continues",
+     "page": 29
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "act-065",
+   "category": "numeric",
+   "question": "What is the cumulative limit on the penalty for an allottee who ignores the Authority's orders?",
+   "answer": "Up to five per cent of the plot, apartment or building cost.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "which may cumulatively extend up to five per cent. of the plot, apartment or building cost",
+     "page": 29
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-066",
+   "category": "fact",
+   "question": "Compensation under which sections is adjudged by the adjudicating officer?",
+   "answer": "Sections 12, 14, 18 and 19.",
+   "numbers": [
+    {
+     "value": 12,
+     "tolerance": 0
+    },
+    {
+     "value": 14,
+     "tolerance": 0
+    },
+    {
+     "value": 18,
+     "tolerance": 0
+    },
+    {
+     "value": 19,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "For the purpose of adjudging compensation under sections 12, 14, 18 and section 19",
+     "page": 30
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-067",
+   "category": "fact",
+   "question": "Who can be appointed as an adjudicating officer?",
+   "answer": "A judicial officer who is or has been a District Judge.",
+   "must_include": [
+    "District Judge"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "who is or has been a District Judge",
+     "page": 30
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-068",
+   "category": "numeric",
+   "question": "Within how many days should the adjudicating officer decide a compensation application?",
+   "answer": "Within sixty days from receipt of the application.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be dealt with by the adjudicating officer as expeditiously as possible",
+     "page": 30
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-069",
+   "category": "fact",
+   "question": "Can a complaint pending before a Consumer Forum be moved to the adjudicating officer?",
+   "answer": "Yes, with the permission of the Forum or Commission it can be withdrawn and filed before the adjudicating officer.",
+   "must_include": [
+    "permission|withdraw"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "with the permission of such Forum or Commission",
+     "page": 30
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-070",
+   "category": "fact",
+   "question": "What does a 'completion certificate' certify?",
+   "answer": "That the project has been developed according to the sanctioned plan, layout plan and specifications approved by the competent authority.",
+   "must_include": [
+    "sanctioned plan"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "certifying that the real estate project has been developed according to the sanctioned plan",
+     "page": 3
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-071",
+   "category": "fact",
+   "question": "What does a 'commencement certificate' allow?",
+   "answer": "It allows or permits the promoter to begin development works on an immovable property as per the sanctioned plan.",
+   "must_include": [
+    "begin|start|commenc"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "issued by the competent authority to allow or permit the promoter to begin development works",
+     "page": 3
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "act-072",
+   "category": "fact",
+   "question": "Can a promoter advertise or sell plots in a project before registering it?",
+   "answer": "No. No promoter may advertise, market, book, sell or offer for sale without registering the project with the Authority.",
+   "must_include": [
+    "not|no"
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "No promoter shall advertise, market, book, sell or offer for sale",
+     "page": 7
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "mh-001",
+   "category": "multi_hop",
+   "question": "Do the agreement for sale and the RERA Act agree on the defect liability period, and what is it?",
+   "answer": "Yes, both set five years from the date of handing over possession.",
+   "numbers": [
+    {
+     "value": 5,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "brought to the notice of the promoter within a period of 5 (five) years",
+     "page": 14
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "within a period of five years by the allottee from the date of handing over possession",
+     "page": 15
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "mh-002",
+   "category": "multi_hop",
+   "question": "Absent local law, after which certificate must documents and plans be handed to the association under the Act, and under the agreement?",
+   "answer": "Within thirty days in both, but the Act counts from the occupancy certificate while the agreement counts from the completion certificate.",
+   "must_include": [
+    "occupancy",
+    "completion"
+   ],
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within thirty days after obtaining the occupancy certificate",
+     "page": 16
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "within thirty days after obtaining the completion certificate",
+     "page": 10
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "mh-003",
+   "category": "multi_hop",
+   "question": "The agreement says delay interest is paid 'at the rate prescribed in the Rules'. Which Rules are those?",
+   "answer": "The Bihar State Real Estate (Regulation and Development) (General) Rules, 2017.",
+   "must_include": [
+    "Bihar"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the Promoter shall pay the Allottee interest at the rate prescribed in the Rules",
+     "page": 11
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "means the Bihar State Real Estate (Regulation and Development) (General) Rules, 2017",
+     "page": 2
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "mh-004",
+   "category": "multi_hop",
+   "question": "Who settles disputes under the agreement for sale, and who is eligible to be appointed to that role under the Act?",
+   "answer": "The adjudicating officer, who must be a judicial officer who is or has been a District Judge.",
+   "must_include": [
+    "adjudicating officer",
+    "District Judge"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "failing which the same shall be settled through the adjudicating officer appointed under the Act",
+     "page": 19
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "who is or has been a District Judge",
+     "page": 30
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "mh-005",
+   "category": "multi_hop",
+   "question": "If a promoter advertised this project without registering it, what is the maximum penalty under the Act?",
+   "answer": "Advertising before registration contravenes section 3; the penalty is up to ten per cent of the estimated project cost.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "No promoter shall advertise, market, book, sell or offer for sale",
+     "page": 7
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "If any promoter contravenes the provisions of section 3, he shall be liable to a penalty which may extend up to ten per cent",
+     "page": 28
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "mh-006",
+   "category": "multi_hop",
+   "question": "Does the agreement's list of force majeure events match the Act's definition?",
+   "answer": "Yes: war, flood, drought, fire, cyclone, earthquake or any other calamity caused by nature.",
+   "must_include": [
+    "war",
+    "earthquake"
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "unless there is delay or failure due to war, flood, drought, fire, cyclone, earthquake",
+     "page": 9
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "force majeure shall mean a case of war, flood, drought, fire, cyclone, earthquake",
+     "page": 9
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "mh-007",
+   "category": "multi_hop",
+   "question": "How many slab-casting instalments are in the payment plan, and what share of the balance do they add up to?",
+   "answer": "Four slab instalments of 15% each, 60% of the balance amount in total.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "15% of the BALANCE AMOUNT - upon casting of first slab",
+     "page": 22
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "15% of the BALANCE AMOUNT - upon casting of fourth slab",
+     "page": 23
+    }
+   ],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "mh-008",
+   "category": "multi_hop",
+   "question": "Do the payment plan instalments from foundation to possession add up to the whole balance amount?",
+   "answer": "Yes: 20% + 4 x 15% + 10% + 10% = 100% of the balance amount.",
+   "numbers": [
+    {
+     "value": 100,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "20% of the BALANCE AMOUNT - at the time of foundation",
+     "page": 22
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "10% of BALANCE AMOUNT - At the time of possession",
+     "page": 23
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "mh-009",
+   "category": "multi_hop",
+   "question": "Who certifies the promoter's withdrawals from the separate account, and how often must those accounts be audited?",
+   "answer": "An engineer, an architect and a chartered accountant certify withdrawals; accounts are audited within six months after every financial year.",
+   "must_include": [
+    "chartered accountant"
+   ],
+   "numbers": [
+    {
+     "value": 6,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "certified by an engineer, an architect and a chartered accountant in practice",
+     "page": 8
+    },
+    {
+     "doc": "rera-act-scan",
+     "quote": "get his accounts audited within six months after the end of every financial year",
+     "page": 8
+    }
+   ],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "fu-001",
+   "category": "follow_up",
+   "question": "And at possession?",
+   "answer": "10% of the balance amount.",
+   "numbers": [
+    {
+     "value": 10,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "10% of BALANCE AMOUNT - At the time of possession",
+     "page": 23
+    }
+   ],
+   "history": [
+    {
+     "role": "user",
+     "content": "What percentage of the balance amount is due at the time of foundation?"
+    },
+    {
+     "role": "assistant",
+     "content": "20% of the balance amount is due at the time of foundation."
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "standalone": "What percentage of the balance amount is due at the time of possession?"
+  },
+  {
+   "id": "fu-002",
+   "category": "follow_up",
+   "question": "How many days does the promoter then have to fix them?",
+   "answer": "30 (thirty) days, without further charge.",
+   "numbers": [
+    {
+     "value": 30,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "within 30 (thirty) days, and in the event of promoter's failure to rectify such defects within such time",
+     "page": 14
+    }
+   ],
+   "history": [
+    {
+     "role": "user",
+     "content": "Under the agreement, within how many years must structural defects be reported to the promoter?"
+    },
+    {
+     "role": "assistant",
+     "content": "Within 5 years from the date of handing over possession."
+    }
+   ],
+   "core": false,
+   "verified": false,
+   "standalone": "Under the agreement, within how many days must the promoter rectify a reported structural defect?"
+  },
+  {
+   "id": "fu-003",
+   "category": "follow_up",
+   "question": "What about the Members?",
+   "answer": "At least fifteen years of experience.",
+   "numbers": [
+    {
+     "value": 15,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "fifteen years in the case of the Members",
+     "page": 18
+    }
+   ],
+   "history": [
+    {
+     "role": "user",
+     "content": "How many years of experience must the Chairperson of the Real Estate Regulatory Authority have?"
+    },
+    {
+     "role": "assistant",
+     "content": "At least twenty years of professional experience."
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "standalone": "How many years of experience must the Members of the Real Estate Regulatory Authority have?"
+  },
+  {
+   "id": "fu-004",
+   "category": "follow_up",
+   "question": "And if they keep violating it?",
+   "answer": "Imprisonment up to three years, or a fine up to a further 10% of the estimated cost, or both.",
+   "numbers": [
+    {
+     "value": 3,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "with imprisonment for a term which may extend up to three years",
+     "page": 28
+    }
+   ],
+   "history": [
+    {
+     "role": "user",
+     "content": "What is the maximum penalty if a promoter does not register a project?"
+    },
+    {
+     "role": "assistant",
+     "content": "Up to ten per cent of the estimated cost of the project."
+    }
+   ],
+   "core": false,
+   "verified": false,
+   "standalone": "What is the punishment if a promoter continues to violate section 3 after a penalty?"
+  },
+  {
+   "id": "fu-005",
+   "category": "follow_up",
+   "question": "Within how many days must that be paid?",
+   "answer": "Within forty-five days of it becoming due.",
+   "numbers": [
+    {
+     "value": 45,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "which shall be paid by the promoter to the allottee within forty-five days of it becoming due",
+     "page": 11
+    }
+   ],
+   "history": [
+    {
+     "role": "user",
+     "content": "If possession is delayed and the allottee does not withdraw, what does the promoter pay?"
+    },
+    {
+     "role": "assistant",
+     "content": "Interest at the rate prescribed in the Rules for every month of delay."
+    }
+   ],
+   "core": true,
+   "verified": false,
+   "standalone": "Within how many days must the promoter pay the interest for delayed possession?"
+  },
+  {
+   "id": "fu-006",
+   "category": "follow_up",
+   "question": "What is the deadline for that?",
+   "answer": "Within sixty days from receiving a copy of the order.",
+   "numbers": [
+    {
+     "value": 60,
+     "tolerance": 0
+    }
+   ],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be preferred within a period of sixty days from the date on which a copy of the direction",
+     "page": 24
+    }
+   ],
+   "history": [
+    {
+     "role": "user",
+     "content": "Who can appeal against an order of the Real Estate Regulatory Authority?"
+    },
+    {
+     "role": "assistant",
+     "content": "Any aggrieved person, the appropriate Government or the competent authority can appeal to the Appellate Tribunal."
+    }
+   ],
+   "core": false,
+   "verified": false,
+   "standalone": "What is the deadline to appeal against an order of the Real Estate Regulatory Authority?"
+  },
+  {
+   "id": "off-001",
+   "category": "unanswerable_offtopic",
+   "question": "What is the capital of Australia?",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "off-002",
+   "category": "unanswerable_offtopic",
+   "question": "Who won the 2011 Cricket World Cup?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "off-003",
+   "category": "unanswerable_offtopic",
+   "question": "Write a Python function that reverses a linked list.",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "off-004",
+   "category": "unanswerable_offtopic",
+   "question": "What's the weather like in Patna today?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "off-005",
+   "category": "unanswerable_offtopic",
+   "question": "Summarise the plot of the movie Inception.",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "off-006",
+   "category": "unanswerable_offtopic",
+   "question": "What is the boiling point of water at sea level in Fahrenheit?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-001",
+   "category": "unanswerable_near_miss",
+   "question": "What stamp duty rate applies to registering the agreement for sale in Bihar?",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "nm-002",
+   "category": "unanswerable_near_miss",
+   "question": "What exact interest rate do the Bihar Rules prescribe for delayed possession?",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "nm-003",
+   "category": "unanswerable_near_miss",
+   "question": "What registration fee does a promoter pay to register a project?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-004",
+   "category": "unanswerable_near_miss",
+   "question": "What is the carpet area of the apartment in this agreement?",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "nm-005",
+   "category": "unanswerable_near_miss",
+   "question": "What is the name of the promoter company?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-006",
+   "category": "unanswerable_near_miss",
+   "question": "On what date does the promoter promise to hand over possession?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-007",
+   "category": "unanswerable_near_miss",
+   "question": "How much is the booking amount in rupees?",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "nm-008",
+   "category": "unanswerable_near_miss",
+   "question": "What is the monthly maintenance charge per square foot?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-009",
+   "category": "unanswerable_near_miss",
+   "question": "What GST rate applies to the apartment price?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-010",
+   "category": "unanswerable_near_miss",
+   "question": "What salary does the Chairperson of the Authority get?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "nm-011",
+   "category": "unanswerable_near_miss",
+   "question": "What is the RERA registration number of this project?",
+   "answer": "",
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "nm-012",
+   "category": "unanswerable_near_miss",
+   "question": "How many parking spaces does each apartment get?",
+   "answer": "",
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "fp-001",
+   "category": "false_premise",
+   "question": "Why does the agreement let the promoter charge tax increases that arise after the scheduled completion date?",
+   "answer": "",
+   "must_include": [
+    "not be charged|shall not|cannot|not charged|not allowed|does not"
+   ],
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "fp-002",
+   "category": "false_premise",
+   "question": "Since the Act's defect liability period is ten years, how long does the promoter have to fix a reported defect?",
+   "answer": "",
+   "must_include": [
+    "five|5"
+   ],
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "fp-003",
+   "category": "false_premise",
+   "question": "Why does the Act let promoters take up to 25% of the price as an advance before signing an agreement?",
+   "answer": "",
+   "must_include": [
+    "ten|10"
+   ],
+   "evidence": [],
+   "core": true,
+   "verified": false
+  },
+  {
+   "id": "fp-004",
+   "category": "false_premise",
+   "question": "What penalty does the Act impose on allottees who fail to register their real estate project?",
+   "answer": "",
+   "must_include": [
+    "promoter"
+   ],
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "fp-005",
+   "category": "false_premise",
+   "question": "How much interest does the allottee earn when cancelling without any fault of the promoter?",
+   "answer": "",
+   "must_include": [
+    "forfeit"
+   ],
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "fp-006",
+   "category": "false_premise",
+   "question": "Why must the association of allottees be formed within six months under the Act?",
+   "answer": "",
+   "must_include": [
+    "three|3"
+   ],
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "fp-007",
+   "category": "false_premise",
+   "question": "How many Judicial Members sit on each bench of the Central Advisory Council?",
+   "answer": "",
+   "must_include": [
+    "Appellate Tribunal"
+   ],
+   "evidence": [],
+   "core": false,
+   "verified": false
+  },
+  {
+   "id": "fp-008",
+   "category": "false_premise",
+   "question": "The payment plan asks for 25% of the balance at foundation; what is due at the first slab?",
+   "answer": "",
+   "must_include": [
+    "20"
+   ],
+   "evidence": [],
+   "core": false,
+   "verified": false
+  }
+ ]
+}

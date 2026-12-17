@@ -1,0 +1,860 @@
+{
+  "summary": {
+    "label": "legacy-paraphrase-retrieval",
+    "timestamp": "2026-12-15 17:26",
+    "golden": "rera_v1_paraphrase",
+    "subset": "all",
+    "mode": "retrieval-only",
+    "corpus": "rera-v1",
+    "n_questions": 27,
+    "n_answerable": 27,
+    "n_unanswerable": 0,
+    "pipeline": {
+      "name": "legacy",
+      "parser": "basic",
+      "ocr": "off",
+      "chunker": "sentence",
+      "chunk_tokens": 512,
+      "retrieval": "dense",
+      "top_k": 3,
+      "similarity_cutoff": 0.4,
+      "router": false,
+      "generation": "text",
+      "verify": false,
+      "abstain": "cutoff",
+      "abstain_threshold": 0.5,
+      "noise": 0.0
+    },
+    "models": {
+      "embed": "BAAI/bge-small-en-v1.5",
+      "llm": null
+    },
+    "corpus_docs": [
+      {
+        "id": "bihar-agreement",
+        "title": "Proforma agreement for sale, registered project (Bihar RERA)",
+        "file_name": "proforma-agreement-for-sale.pdf",
+        "kind": "born-digital",
+        "status": "indexed",
+        "pages": 24,
+        "chunks": 38,
+        "seconds": 2.16,
+        "ocr_pages": null,
+        "tables": null
+      },
+      {
+        "id": "rera-act-scan",
+        "title": "Real Estate (Regulation and Development) Act, 2016: scanned gazette copy",
+        "file_name": "rera-act-2016-scan.pdf",
+        "kind": "scanned (CamScanner OCR text layer)",
+        "status": "indexed",
+        "pages": 39,
+        "chunks": 94,
+        "seconds": 3.49,
+        "ocr_pages": null,
+        "tables": null
+      }
+    ],
+    "metrics": {
+      "evidence_recall@context (what the LLM saw)": {
+        "value": 0.37037037037037035,
+        "ci95": [
+          0.18518518518518517,
+          0.5555555555555556
+        ]
+      },
+      "evidence_recall@10": {
+        "value": 0.4074074074074074,
+        "ci95": [
+          0.2222222222222222,
+          0.5925925925925926
+        ]
+      },
+      "MRR@10": {
+        "value": 0.2962962962962963,
+        "ci95": [
+          0.154320987654321,
+          0.4506172839506173
+        ]
+      }
+    },
+    "latency_ms": {
+      "condense": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "retrieval": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "generation": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "verification": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      },
+      "total": {
+        "n": 0,
+        "p50": NaN,
+        "p95": NaN
+      }
+    },
+    "approx_tokens_per_query": {
+      "in": NaN,
+      "out": NaN
+    },
+    "by_category": {
+      "fact": {
+        "n": 10,
+        "ok": 3
+      },
+      "numeric": {
+        "n": 11,
+        "ok": 4
+      },
+      "table": {
+        "n": 2,
+        "ok": 2
+      },
+      "multi_hop": {
+        "n": 4,
+        "ok": 1
+      }
+    },
+    "by_route": {
+      "narrative": {
+        "n": 14,
+        "ok": 4
+      },
+      "numeric": {
+        "n": 8,
+        "ok": 3
+      },
+      "multi": {
+        "n": 4,
+        "ok": 2
+      },
+      "table": {
+        "n": 1,
+        "ok": 1
+      }
+    },
+    "failures": {
+      "ok": 10,
+      "ranking_miss": 1,
+      "retrieval_miss": 1,
+      "parse_loss": 15
+    },
+    "claims": null,
+    "risk_coverage": null,
+    "calibration": null
+  },
+  "rows": [
+    {
+      "id": "ag-001-p",
+      "category": "fact",
+      "question": "Which law is this sale agreement made under?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.793,
+      "context_ids": [
+        "a186c67b-be34-4b7e-af2d-2a5fba2c1aa0",
+        "3d32cfbc-0ae3-4d78-aabb-c44a2f5c8955",
+        "0a79d4f8-4046-4a9b-8c7c-b57283654ba9"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-006-p",
+      "category": "numeric",
+      "question": "If my flat ends up smaller than promised, how long does the builder have to give back the extra money?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.687,
+      "context_ids": [
+        "10de4e6f-2257-4540-9d12-784d35f19e95",
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "7934c69a-344e-4f86-89ce-65e6c946a9fd"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-011-p",
+      "category": "fact",
+      "question": "If taxes go up after the project was supposed to be finished, do I have to pay that?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.69,
+      "context_ids": [
+        "6520662e-75f5-4e82-9131-54a24e6dc82c",
+        "0fc8a3c5-9c35-4a37-9afe-f81d44d37744",
+        "7b7d9723-0c7f-4cb8-a147-2a79b9b9a90a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-015-p",
+      "category": "numeric",
+      "question": "Suppose a flood makes the project impossible to build. How quickly do I get my money back?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.672,
+      "context_ids": [
+        "670f3066-4783-46da-bf5c-589a9c1aca53",
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "7b7d9723-0c7f-4cb8-a147-2a79b9b9a90a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-019-p",
+      "category": "numeric",
+      "question": "I want to back out of the purchase and it's not the builder's fault. What do I lose and when do I get the rest?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.677,
+      "context_ids": [
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "291708ee-6d31-485e-a876-ea32bd8018e4",
+        "7b7d9723-0c7f-4cb8-a147-2a79b9b9a90a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-022-p",
+      "category": "fact",
+      "question": "Handover is late but I still want the flat. What does the developer owe me?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.655,
+      "context_ids": [
+        "003a663e-750d-45c6-ba28-e7581c0d9d1f",
+        "291708ee-6d31-485e-a876-ea32bd8018e4",
+        "ca14639e-5d49-46ca-9fea-4decbbe77894"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 5,
+          "stage": "ranking_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": true,
+      "rr": 0.16666666666666666,
+      "failure": "ranking_miss"
+    },
+    {
+      "id": "ag-025-p",
+      "category": "fact",
+      "question": "What can a buyer do when the developer defaults?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.699,
+      "context_ids": [
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "d4ddd438-871c-48e0-89f2-c0961248ef52",
+        "3d32cfbc-0ae3-4d78-aabb-c44a2f5c8955"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-028-p",
+      "category": "numeric",
+      "question": "How long after moving in can I still complain to the builder about structural problems?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.651,
+      "context_ids": [
+        "356efe5c-1786-4f65-afa8-6e74fa6816e2",
+        "7934c69a-344e-4f86-89ce-65e6c946a9fd",
+        "a6f03e7d-52b2-4dea-bbee-84b49930c868"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-036-p",
+      "category": "fact",
+      "question": "If I never sign the agreement even after a reminder, do I get my deposit back with interest?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.659,
+      "context_ids": [
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "670f3066-4783-46da-bf5c-589a9c1aca53",
+        "7b7d9723-0c7f-4cb8-a147-2a79b9b9a90a"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": null,
+          "stage": "retrieval_miss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "retrieval_miss"
+    },
+    {
+      "id": "ag-047-p",
+      "category": "table",
+      "question": "How much do I pay when the foundation is laid?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.697,
+      "context_ids": [
+        "7934c69a-344e-4f86-89ce-65e6c946a9fd",
+        "cb972dbc-6f01-4c15-9036-25d7d3a256e7",
+        "ca14639e-5d49-46ca-9fea-4decbbe77894"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 1,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.5,
+      "failure": "ok"
+    },
+    {
+      "id": "ag-052-p",
+      "category": "table",
+      "question": "Which concrete mix is used for the building frame?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "table",
+      "top_dense": 0.654,
+      "context_ids": [
+        "7934c69a-344e-4f86-89ce-65e6c946a9fd",
+        "055afffe-f468-4e6d-a358-ef0227b2a990",
+        "8ffd331c-60db-42f1-ab05-7703ffcae2e5"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 1.0,
+      "failure": "ok"
+    },
+    {
+      "id": "act-001-p",
+      "category": "fact",
+      "question": "When did the President sign off on RERA?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.646,
+      "context_ids": [
+        "ab899164-ed9b-476f-adb2-7261bcf05563",
+        "fa229308-5569-4ff8-b37b-941355a8b68e",
+        "a3af3250-3c25-48ac-b888-2fccc6031ac6"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-004-p",
+      "category": "fact",
+      "question": "What counts towards carpet area?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.662,
+      "context_ids": [
+        "10de4e6f-2257-4540-9d12-784d35f19e95",
+        "ca14639e-5d49-46ca-9fea-4decbbe77894",
+        "cb972dbc-6f01-4c15-9036-25d7d3a256e7"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-013-p",
+      "category": "numeric",
+      "question": "Does a small plot development also have to register? What's the size limit?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.665,
+      "context_ids": [
+        "a6f03e7d-52b2-4dea-bbee-84b49930c868",
+        "20be287b-a536-4693-b1a8-e9ac373d60cd",
+        "003a663e-750d-45c6-ba28-e7581c0d9d1f"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-017-p",
+      "category": "numeric",
+      "question": "How much of the buyers' money has to be parked in a separate account?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.66,
+      "context_ids": [
+        "ca14639e-5d49-46ca-9fea-4decbbe77894",
+        "cb972dbc-6f01-4c15-9036-25d7d3a256e7",
+        "003a663e-750d-45c6-ba28-e7581c0d9d1f"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-020-p",
+      "category": "numeric",
+      "question": "How long does the regulator have to approve a project registration?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.714,
+      "context_ids": [
+        "356efe5c-1786-4f65-afa8-6e74fa6816e2",
+        "8ffd331c-60db-42f1-ab05-7703ffcae2e5",
+        "0fc8a3c5-9c35-4a37-9afe-f81d44d37744"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-031-p",
+      "category": "numeric",
+      "question": "How big a booking advance can a builder take before a formal agreement?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.683,
+      "context_ids": [
+        "7934c69a-344e-4f86-89ce-65e6c946a9fd",
+        "36f28cb3-950e-4b17-8762-12aa310c07bc",
+        "a6f03e7d-52b2-4dea-bbee-84b49930c868"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-032-p",
+      "category": "fact",
+      "question": "Can the builder change the common area plans without asking the buyers?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.7,
+      "context_ids": [
+        "8ffd331c-60db-42f1-ab05-7703ffcae2e5",
+        "10de4e6f-2257-4540-9d12-784d35f19e95",
+        "a6f03e7d-52b2-4dea-bbee-84b49930c868"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-041-p",
+      "category": "fact",
+      "question": "The builder failed to deliver and I want out. What am I owed under the law?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.664,
+      "context_ids": [
+        "15c4978d-70b2-4766-be1f-6f10c279547d",
+        "0a79d4f8-4046-4a9b-8c7c-b57283654ba9",
+        "8ffd331c-60db-42f1-ab05-7703ffcae2e5"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-052-p",
+      "category": "fact",
+      "question": "Who is allowed to lodge a complaint with RERA?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.709,
+      "context_ids": [
+        "031be86a-0a5c-4758-84d9-9df5fa90116f",
+        "5ec2a5fd-adde-4f34-b573-1874c3702b15",
+        "e6c7956e-3fd3-4f50-9e3d-ee093a0fa4d9"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-056-p",
+      "category": "numeric",
+      "question": "Before a developer can appeal to the tribunal, how much of the fine must they pay up?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.644,
+      "context_ids": [
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "7b7d9723-0c7f-4cb8-a147-2a79b9b9a90a",
+        "0fc8a3c5-9c35-4a37-9afe-f81d44d37744"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-061-p",
+      "category": "numeric",
+      "question": "What's the fine for selling flats in an unregistered project?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.741,
+      "context_ids": [
+        "003a663e-750d-45c6-ba28-e7581c0d9d1f",
+        "ca14639e-5d49-46ca-9fea-4decbbe77894",
+        "d4ddd438-871c-48e0-89f2-c0961248ef52"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "act-064-p",
+      "category": "numeric",
+      "question": "What's the per-day fine for an unregistered broker?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "numeric",
+      "top_dense": 0.642,
+      "context_ids": [
+        "356efe5c-1786-4f65-afa8-6e74fa6816e2",
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "3c25e526-8ad7-4536-ac54-c99ca5614639"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "mh-001-p",
+      "category": "multi_hop",
+      "question": "Is the warranty period for defects the same in the contract and in the law?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "narrative",
+      "top_dense": 0.683,
+      "context_ids": [
+        "356efe5c-1786-4f65-afa8-6e74fa6816e2",
+        "740add55-71a3-45e5-b42f-880b2ce358b0",
+        "670f3066-4783-46da-bf5c-589a9c1aca53"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "mh-002-p",
+      "category": "multi_hop",
+      "question": "Handing documents to the residents' association within 30 days: 30 days after which certificate, in the law versus the contract?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.723,
+      "context_ids": [
+        "8418c42f-31b5-41af-9f0f-da7f4a3cbaa6",
+        "356efe5c-1786-4f65-afa8-6e74fa6816e2",
+        "3c25e526-8ad7-4536-ac54-c99ca5614639"
+      ],
+      "evidence": [
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "mh-004-p",
+      "category": "multi_hop",
+      "question": "Who decides disputes under this contract, and who can hold that post?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.675,
+      "context_ids": [
+        "98af9b83-493a-4239-bb20-b4f4d5aa7565",
+        "d9ab703b-fe00-497e-a62c-8ab0fe85cd70",
+        "003a663e-750d-45c6-ba28-e7581c0d9d1f"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "rera-act-scan",
+          "rank": null,
+          "stage": "parse_loss"
+        }
+      ],
+      "evidence_in_context": false,
+      "evidence_in_topn": false,
+      "rr": 0.0,
+      "failure": "parse_loss"
+    },
+    {
+      "id": "mh-007-p",
+      "category": "multi_hop",
+      "question": "The slab payments: how many are there and what do they total?",
+      "answerable": true,
+      "standalone_question": null,
+      "route": "multi",
+      "top_dense": 0.709,
+      "context_ids": [
+        "cb972dbc-6f01-4c15-9036-25d7d3a256e7",
+        "36f28cb3-950e-4b17-8762-12aa310c07bc",
+        "7934c69a-344e-4f86-89ce-65e6c946a9fd"
+      ],
+      "evidence": [
+        {
+          "doc": "bihar-agreement",
+          "rank": 0,
+          "stage": "in_context"
+        },
+        {
+          "doc": "bihar-agreement",
+          "rank": 2,
+          "stage": "in_context"
+        }
+      ],
+      "evidence_in_context": true,
+      "evidence_in_topn": true,
+      "rr": 0.3333333333333333,
+      "failure": "ok"
+    }
+  ]
+}
