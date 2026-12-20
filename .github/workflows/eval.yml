@@ -39,15 +39,10 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q tests
 
-      # The corpus is public government PDFs, not committed. Cache it by manifest so CI
-      # downloads it once; fetch_corpus.py verifies every file against its recorded SHA-256.
-      - name: Cache corpus
-        uses: actions/cache@v4
-        with:
-          path: eval/corpus/files
-          key: corpus-${{ hashFiles('eval/corpus/rera.manifest.json') }}
-
-      - name: Fetch corpus
+      # The corpus PDFs are committed (public government documents), so CI needs no
+      # network access to Indian government sites, which block/time out GitHub runners.
+      # fetch_corpus.py checks every file against its recorded SHA-256.
+      - name: Verify corpus
         run: python eval/fetch_corpus.py eval/corpus/rera.manifest.json
 
       - name: Cache embedding model

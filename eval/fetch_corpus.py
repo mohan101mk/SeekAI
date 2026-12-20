@@ -1,9 +1,12 @@
 """
-Download the evaluation corpus listed in a manifest (documents are not committed to git).
+Ensure the evaluation corpus listed in a manifest is present and matches its SHA-256
+(committed PDFs live under eval/corpus/files/<id>/).
 
 Each file goes into its own folder under eval/corpus/files/<id>/, is size-capped, must be a
-PDF, and is checked against the SHA-256 recorded in the manifest. On the first download the
-hash is written back to the manifest so later runs are reproducible.
+PDF, and is checked against the SHA-256 recorded in the manifest. A file that is already
+present (e.g. checked out from git) is verified without network access; a missing file is
+downloaded from its URL. On the first download the hash is written back to the manifest so
+later runs are reproducible.
 
 Usage:
   python eval/fetch_corpus.py eval/corpus/rera.manifest.json
