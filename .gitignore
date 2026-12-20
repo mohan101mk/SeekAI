@@ -30,7 +30,6 @@ web/node_modules/
 web/dist/
 interview-prep.html
 eval/.qdrant/
-eval/corpus/files/
 .cache/
 eval/ci-reports/
 POST_DRAFT.md

@@ -160,7 +160,7 @@ The v1 eval asked 15 questions about a 2-chunk handbook and scored 100%, which p
 | unanswerable_offtopic | 6 | nothing to do with the documents |
 | false_premise | 8 | questions that assume something the documents contradict ("Why does the Act allow a 25% advance?") |
 
-Every answerable question carries a verbatim evidence quote. [`eval/verify_golden.py`](eval/verify_golden.py) checks each quote against the PDF and records its page, and CI runs it, so the golden set can't silently drift from the corpus. 40 questions are marked `core` for end-to-end runs, because Groq's free tier allows 100 LLM calls per model per day. The PDFs are not committed: [`eval/fetch_corpus.py`](eval/fetch_corpus.py) downloads them and checks their SHA-256 hashes.
+Every answerable question carries a verbatim evidence quote. [`eval/verify_golden.py`](eval/verify_golden.py) checks each quote against the PDF and records its page, and CI runs it, so the golden set can't silently drift from the corpus. 40 questions are marked `core` for end-to-end runs, because Groq's free tier allows 100 LLM calls per model per day. The PDFs are committed under `eval/corpus/files/`: [`eval/fetch_corpus.py`](eval/fetch_corpus.py) verifies their SHA-256 hashes (and re-downloads any that are missing).
 
 ### Failure tracing
 
@@ -253,7 +253,7 @@ The parser does most of the work. On the scan, v1's pypdf extraction lost the sp
 ### Running it
 
 ```bash
-python eval/fetch_corpus.py eval/corpus/rera.manifest.json       # download and checksum the PDFs
+python eval/fetch_corpus.py eval/corpus/rera.manifest.json       # verify (or download) and checksum the PDFs
 python eval/verify_golden.py eval/golden/rera_v1.json             # every evidence quote is in the corpus
 python eval.py --golden eval/golden/rera_v1.json --retrieval-only # retrieval metrics, no LLM, about 1 minute
 python eval.py --golden eval/golden/rera_v1.json --core           # end to end on the 40 core questions

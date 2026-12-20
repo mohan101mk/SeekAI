@@ -1,6 +1,6 @@
 {
   "name": "rera-v1",
-  "description": "Indian real-estate documents: one born-digital contract and one scanned statute. Public government sources; files are downloaded by eval/fetch_corpus.py and are not committed.",
+  "description": "Indian real-estate documents: one born-digital contract and one scanned statute. Public government sources; the PDFs are committed under eval/corpus/files/ and checksum-verified by eval/fetch_corpus.py.",
   "docs": [
     {
       "id": "bihar-agreement",
