@@ -9,6 +9,9 @@ Override any field from the CLI with --set field=value (see eval.py).
 
 from dataclasses import asdict, dataclass, fields, replace
 
+MAX_DOCUMENT_CHARS = 3_000_000
+MAX_DOCUMENT_PAGES = 500
+
 
 @dataclass(frozen=True)
 class PipelineConfig:

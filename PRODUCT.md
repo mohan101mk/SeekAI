@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-React (Vite) single-page frontend in `web/`, calling the existing FastAPI service (`api.py`) over HTTP. The original Streamlit UI (`app.py`) stays as a fallback. Python backend: LlamaIndex, Qdrant (cloud or embedded local mode), Groq LLM, bge-small-en-v1.5 embeddings.
+React (Vite) single-page frontend in `web/`, calling the FastAPI service (`api.py`) over HTTP. Python backend: LlamaIndex, Qdrant (cloud or embedded local mode), Groq LLM, bge-small-en-v1.5 embeddings.
 
 ## Users
 
@@ -34,12 +34,13 @@ Grounded and transparent rather than conversational. Every answer carries its ev
 
 ## Capabilities and Constraints
 
-- API: create session, upload document (returns pages, chunks, parse/embed timings), list documents, query (answer, standalone question, sources with file/page/score/text, timings in ms), streaming query, delete session.
-- Retrieval: top-3 chunks, similarity cut-off 0.4, 512-token chunks with 64 overlap.
+- API: create session, upload document (returns its unique ID, pages, chunks, parse/embed timings), list documents, query (answer, standalone question, claim citations, sources with document ID/file/page/score/text, timings in ms), streaming query, delete session.
+- Default v2 retrieval combines dense embeddings and BM25. The router selects 4–7 context chunks, section chunks use up to 350 tokens, and the configurable similarity cut-off defaults to 0.4. The legacy option uses dense top-3 retrieval and 512-token chunks with 64-token overlap.
 - Follow-up questions are rewritten into standalone questions using the last 3 turns.
-- No OCR: scanned PDFs are rejected with a message saying they need OCR.
-- No authentication, no persistent chat history across sessions.
-- Local Qdrant mode allows one process at a time (API *or* Streamlit, not both).
+- Optional RapidOCR extracts text from image-only PDFs. Files with no extractable content receive an upload error.
+- Local API access is enabled by default; remote deployments require an API key. Session UUIDs isolate documents. Chat history is cached in the browser for the active session.
+- Local Qdrant mode supports a single API worker per storage directory.
+- The configured vector store must be reachable; storage errors surface explicitly. The server does not switch to a different database.
 
 ## Brand Commitments
 

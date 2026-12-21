@@ -27,6 +27,26 @@ def test_wrong_number_with_real_quote_is_dropped():
     assert not c.verified and "30" in c.reason
 
 
+def test_number_elsewhere_in_same_block_does_not_support_claim():
+    source = "Employees may carry over five days of leave. Full-time employees receive twenty days annually."
+    claim = Claim("Employees may carry over twenty days of leave.", 0,
+                  "Employees may carry over five days of leave.")
+    result = verify([claim], [source])[0]
+    assert not result.verified and "20" in result.reason
+
+
+def test_negating_an_affirmative_quote_is_rejected():
+    source = "Employees may carry over five days of leave."
+    claim = Claim("Employees may not carry over leave.", 0, source)
+    assert not verify([claim], [source])[0].verified
+
+
+def test_calculation_cannot_repeat_one_source_value_without_evidence():
+    source = "There is one instalment of 15%."
+    claim = Claim("The total is 60%.", 0, source, calc="15+15+15+15=60")
+    assert not verify([claim], [source])[0].verified
+
+
 def test_shown_arithmetic_is_accepted():
     c = run("The four slab instalments add up to 60%.", 0, "15% of the BALANCE AMOUNT - upon casting of first slab",
             calc="15+15+15+15=60")

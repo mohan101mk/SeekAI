@@ -30,14 +30,29 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
+            requirements-ocr.txt
+            constraints.txt
 
       - name: Install
         run: |
-          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install -c constraints.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple 'torch==2.12.1+cpu'
           pip install -r requirements-dev.txt
+          pip check
 
       - name: Unit tests
         run: python -m pytest -q tests
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Frontend tests and build
+        run: |
+          npm ci --prefix web
+          npm test --prefix web
+          npm run build --prefix web
 
       # The corpus PDFs are committed (public government documents), so CI needs no
       # network access to Indian government sites, which block/time out GitHub runners.

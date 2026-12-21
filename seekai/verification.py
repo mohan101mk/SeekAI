@@ -8,7 +8,7 @@ words that support it. Nothing here asks a model whether a claim is true; it che
      numbers). If the scan garbled part of the passage and the model quoted it cleanly, the
      longest matching prefix/suffix (at least 60% of the quote) is kept, and the claim must
      rest on that verified span;
-  2. every number in the claim occurs in the cited block, or is the result of a small
+  2. every number in the claim occurs in the verified quote, or is the result of a small
      arithmetic expression the model showed ("15+15+15+15=60") whose operands do.
 
 A claim that fails is dropped before the user sees it. If nothing survives, SeekAI
@@ -16,8 +16,10 @@ refuses instead of answering.
 """
 
 import ast
+import math
 import operator
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -61,7 +63,7 @@ def _eval_arith(expr: str):
     def ev(node):
         if isinstance(node, ast.Expression):
             return ev(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             operands.append(float(node.value))
             return float(node.value)
         if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
@@ -70,18 +72,22 @@ def _eval_arith(expr: str):
 
     try:
         return ev(tree), operands
-    except (ValueError, ZeroDivisionError):
+    except (ValueError, ZeroDivisionError, OverflowError, RecursionError):
         return None
 
 
 def _close(a: float, b: float) -> bool:
-    return abs(a - b) <= 1e-6 * max(1.0, abs(b))
+    return math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-9)
 
 
-_NEGATION = re.compile(r"\b(not|no|never|instead|rather|only|but|incorrect|wrong|actually)\b", re.I)
+_REJECTED_FIGURE = re.compile(r"\b(?:not|rather than|instead of)\s+([^,;:.!?]+?)(?=\s+(?:but|rather|instead)\b|[,;:.!?]|$)", re.I)
+_EXPLICIT_NEGATION = re.compile(r"\b(not|no|never|cannot|neither|nor)\b|n['’]t\b", re.I)
+_PROHIBITION = re.compile(r"\b(prohibited|forbidden|barred|ineligible|excluded|disallowed)\b", re.I)
 
 
 def verify_claim(claim: Claim, context_texts: list, question: str = "") -> Claim:
+    claim.verified = False
+    claim.reason = ""
     if claim.chunk is None or not (0 <= claim.chunk < len(context_texts)):
         claim.reason = "cites no context block"
         return claim
@@ -123,25 +129,37 @@ def verify_claim(claim: Claim, context_texts: list, question: str = "") -> Claim
                 quoted = anchor
                 claim.anchored = True
 
-    available = _source_numbers(source) | _source_numbers(quoted)
+    available = _source_numbers(quoted)
     derived = set()
     if claim.calc:
-        res = _eval_arith(claim.calc.split("=")[0])
+        expression = claim.calc.split("=")[0]
+        res = _eval_arith(expression)
         operands = set(numbers_in(quoted))  # operands must come from the verified quote itself
-        if res and all(any(_close(o, a) for a in operands) for o in res[1]):
+        source_numbers = numbers_in(source)
+        if (res and all(any(_close(o, a) for a in operands) for o in res[1])
+                and all(sum(_close(o, n) for n in source_numbers) >= count
+                        for o, count in Counter(res[1]).items())):
             derived.add(res[0])
             derived.update(res[1])
+            if len(res[1]) > 1 and re.fullmatch(r"[\d.,%+\s]+", expression):
+                derived.add(float(len(res[1])))
     # A correction may restate the question's (wrong) figure to refute it: "not 25% but ten per cent".
     # Allowed only in a negating claim that also states a figure the source supports.
     claim_nums = numbers_in(claim.text)
     from_question = set()
-    if question and _NEGATION.search(claim.text) and any(any(_close(n, a) for a in available) for n in claim_nums):
-        from_question = set(numbers_in(question))
+    if question and any(any(_close(n, a) for a in available) for n in claim_nums):
+        negated_numbers = [n for phrase in _REJECTED_FIGURE.findall(claim.text) for n in numbers_in(phrase)]
+        from_question = {n for n in numbers_in(question) if any(_close(n, negated) for negated in negated_numbers)}
     for n in claim_nums:
         claim.numbers_checked.append(n)
         if not any(_close(n, a) for a in available | derived | from_question):
             claim.reason = f"number {n:g} is not in the cited text"
             return claim
+    if (_EXPLICIT_NEGATION.search(claim.text) and not (_EXPLICIT_NEGATION.search(quoted) or _PROHIBITION.search(quoted))
+            and not from_question):
+        claim.reason = "negation is not supported by the verified quote"
+        return claim
+    claim.quote = quoted
     claim.verified = True
     return claim
 

@@ -22,6 +22,7 @@ def norm(text: str) -> str:
     s = (text or "").translate(_TRANS).lower()
     s = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", s)
     s = re.sub(r"(?<=\d),(?=\d)", "", s)
+    s = re.sub(r"(?<![\w.])[-−](?=\d)", "minus ", s)
     s = re.sub(r"[^\w%.$/]+", " ", s)
     s = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", s)  # keep decimal points only
     return re.sub(r"\s+", " ", s).strip()
@@ -43,17 +44,33 @@ def contains(haystack: str, quote: str, fuzzy: float = 0.9) -> bool:
     q, h = norm(quote), norm(haystack)
     if not q or not h:
         return False
-    if q in h:
+    for match in re.finditer(r"(?<![\w.])" + re.escape(q) + r"(?![\w.])", h):
+        if q[0].isdigit() and h[:match.start()].endswith("minus "):
+            continue
         return True
     readable = word_boundaries_ok(h)
-    if readable and q.replace(" ", "") in h.replace(" ", ""):
-        return True
     qt, ht = q.split(), h.split()
+    q_flat = "".join(qt)
+    critical = _critical_signature(q)
+    # Glued words are allowed, but never match a fragment of a word or number.
+    if readable and len(qt) > 1:
+        flat = "".join(ht)
+        if q_flat in flat:
+            starts = {0: 0}
+            pos = 0
+            for i, token in enumerate(ht, 1):
+                pos += len(token)
+                starts[pos] = i
+            for match in re.finditer(re.escape(q_flat), flat):
+                if match.start() in starts and match.end() in starts:
+                    first = starts[match.start()]
+                    if q[0].isdigit() and first and ht[first - 1] == "minus":
+                        continue
+                    candidate = " ".join(ht[first:starts[match.end()]])
+                    if _critical_signature(candidate) == critical:
+                        return True
     if len(qt) < 4 or not readable:
         return False
-    # Numbers and ordinals carry the meaning ("first slab" vs "third slab"): never fuzz them.
-    critical = {t for t in qt if any(ch.isdigit() for ch in t) or t in _CRITICAL_WORDS}
-    q_flat = q.replace(" ", "")
     # Anchor on the quote's most distinctive words, then align only a quote-sized window
     # around each anchor (aligning against the whole document would let common words
     # scattered across pages add up to a false match).
@@ -65,10 +82,15 @@ def contains(haystack: str, quote: str, fuzzy: float = 0.9) -> bool:
         lo = max(0, i - a_pos - 4)
         window = ht[lo:i - a_pos + len(qt) + 4]
         flat = "".join(window)
-        if not all(c in flat or _near_token(c, window) for c in critical):
-            continue
         m = SequenceMatcher(None, qt, window, autojunk=False)
-        if sum(b.size for b in m.get_matching_blocks()) / len(qt) >= fuzzy:
+        blocks = [b for b in m.get_matching_blocks() if b.size]
+        if not blocks:
+            continue
+        begin = max(0, blocks[0].b - blocks[0].a)
+        end = blocks[-1].b + len(qt) - blocks[-1].a
+        starts_after_minus = q[0].isdigit() and begin > 0 and window[begin - 1] == "minus"
+        if (sum(b.size for b in blocks) / len(qt) >= fuzzy
+                and not starts_after_minus and _critical_signature(" ".join(window[begin:end])) == critical):
             return True
         # Glued words ("ofthe") and OCR slips ("prevrous") break token alignment but not
         # character alignment: compare against a quote-length slice at the anchor's offset.
@@ -76,16 +98,25 @@ def contains(haystack: str, quote: str, fuzzy: float = 0.9) -> bool:
         span = int(len(q_flat) * 1.15) + 2  # room for a margin note pasted into the line
         for s in range(max(0, base - 6), max(0, base + 7)):
             sm = SequenceMatcher(None, q_flat, flat[s:s + span], autojunk=False)
-            if sum(b.size for b in sm.get_matching_blocks()) / len(q_flat) >= 0.93:
+            matches = [b for b in sm.get_matching_blocks() if b.size]
+            if not matches or sum(b.size for b in matches) / len(q_flat) < 0.93:
+                continue
+            begin = s + max(0, matches[0].b - matches[0].a)
+            end = s + matches[-1].b + len(q_flat) - matches[-1].a
+            pos = 0
+            candidate = []
+            first = None
+            for j, token in enumerate(window):
+                if pos < end and pos + len(token) > begin:
+                    if first is None:
+                        first = j
+                    candidate.append(token)
+                pos += len(token)
+            if q[0].isdigit() and first and window[first - 1] == "minus":
+                continue
+            if _critical_signature(" ".join(candidate)) == critical:
                 return True
     return False
-
-
-def _near_token(word: str, window: list) -> bool:
-    """OCR slips in number words ("thiity" for "thirty"): allow one edit, never for digits."""
-    if any(ch.isdigit() for ch in word) or len(word) < 5:
-        return False
-    return any(abs(len(t) - len(word)) <= 1 and _edits_le1(word, t) for t in window)
 
 
 def _edits_le1(a: str, b: str) -> bool:
@@ -161,6 +192,14 @@ def _repair_ocr_number(m: re.Match) -> str:
 _OCR_WORD = re.compile(r"\b[a-z01]{5,8}\b")
 
 
+def _critical_signature(text: str) -> list:
+    """Preserve the order of numeric tokens, ordinals and negations in a matched span."""
+    text = _GLUED.sub(r"\1 \2", _OCR_WORD.sub(_repair_ocr_number, text))
+    tokens = re.findall(r"\d+(?:\.\d+)?|[a-z]+", text)
+    return [t for t in tokens if t[0].isdigit() or t in _CRITICAL_WORDS or t in _UNITS
+            or t in {"cannot", "neither", "nor", "minus"}]
+
+
 def _word_numbers(text: str) -> list:
     """'forty-five' -> 45, 'ten thousand' -> 10000, 'sixty-seven' -> 67, 'five' -> 5."""
     out, cur, total, active = [], 0, 0, False
@@ -180,7 +219,7 @@ def _word_numbers(text: str) -> list:
             else:
                 total += cur * scale
                 cur = 0
-        elif w == "and" and active:
+        elif w == "and" and active and (cur >= 100 or total >= 100):
             continue
         else:
             if active:
@@ -191,9 +230,10 @@ def _word_numbers(text: str) -> list:
 
 def numbers_in(text: str) -> list:
     t = re.sub(r"(?<=\d),(?=\d)", "", text or "")
-    nums = [float(x) for x in re.findall(r"(?<![\w.])(\d+(?:\.\d+)?)", t)]
+    t = t.replace("−", "-")
+    nums = [float(x) for x in re.findall(r"(?<![\w.])(-?\d+(?:\.\d+)?)", t)]
     # "10k" / "1 lakh" style amounts
-    for val, unit in re.findall(r"(\d+(?:\.\d+)?)\s*(k|lakh|lakhs|crore|crores)\b", t.lower()):
+    for val, unit in re.findall(r"(?<![\w.])(-?\d+(?:\.\d+)?)\s*(k|lakh|lakhs|crore|crores)\b", t.lower()):
         nums.append(float(val) * {"k": 1000, "lakh": 1e5, "lakhs": 1e5, "crore": 1e7, "crores": 1e7}[unit])
     return nums + _word_numbers(t)
 
@@ -201,7 +241,11 @@ def numbers_in(text: str) -> list:
 def term_present(answer: str, term: str) -> bool:
     """A must_include term; 'a|b' means either alternative is acceptable."""
     a = norm(answer)
-    return any(norm(alt) in a for alt in term.split("|"))
+    for alt in term.split("|"):
+        token = norm(alt)
+        if token and re.search(r"(?<![\w.])" + re.escape(token) + r"(?![\w.])", a):
+            return True
+    return False
 
 
 def longest_matching_span(haystack: str, quote: str, min_fraction: float = 0.6) -> str:

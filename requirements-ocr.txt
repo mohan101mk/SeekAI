@@ -1,2 +1,3 @@
-# Optional: OCR for PDFs that have no text layer (image-only scans).
-rapidocr-onnxruntime
+# Optional OCR for image-only scans.
+-c constraints.txt
+rapidocr-onnxruntime==1.4.4

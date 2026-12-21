@@ -7,9 +7,8 @@ the source. It cannot see a *real* quote used for the wrong situation: a sentenc
 says the opposite for taxes after the completion date. A separate model judges each claim
 against a window of the cited passage around its quote.
 
-The critic only removes claims, it never adds or rewrites them. If it fails (rate limit,
-bad JSON) the answer goes out with the deterministic checks alone, and the claims are
-marked "critic: unavailable".
+The critic only removes claims. A missing or malformed verdict is unavailable and cannot
+authorize a claim when the critic is enabled.
 """
 
 import json
@@ -72,7 +71,7 @@ def _clean(text: str) -> str:
     return _HYPHEN_BREAK.sub(r"\1-\2", _GLUED.sub(r"\1 \2", text))
 
 
-def review(question: str, claims: list, context_texts: list, model: str) -> list:
+def review(question: str, claims: list, context_texts: list, model: str, *, allow_cache: bool = False) -> list:
     """
     Judge each claim. Returns one dict per claim: {"supported", "relevant", "reason"}, or
     None for every claim if the critic could not run.
@@ -85,15 +84,27 @@ def review(question: str, claims: list, context_texts: list, model: str) -> list
         parts.append(f"CLAIM {i}: {c.text}\nPASSAGE {i}:\n{_clean(_window(block, c.quote))}")
     messages = [{"role": "system", "content": POLICY}, {"role": "user", "content": "\n\n".join(parts)}]
     try:
-        out = llm.complete(messages, model, json_mode=True, max_tokens=900).text
+        out = llm.complete(messages, model, json_mode=True, max_tokens=900, allow_cache=allow_cache).text
         data = json.loads(out[out.find("{"): out.rfind("}") + 1])
-        verdicts = {int(v.get("id", 0)): v for v in data.get("claims", []) if isinstance(v, dict)}
+        if not isinstance(data, dict) or not isinstance(data.get("claims"), list):
+            raise ValueError("critic response must contain a claims list")
+        verdicts = {}
+        for v in data["claims"]:
+            if not isinstance(v, dict) or type(v.get("id")) is not int:
+                continue
+            claim_id = v["id"]
+            # Duplicates and non-boolean fields are ambiguous, even if one verdict passes.
+            valid = (claim_id not in verdicts and type(v.get("supported")) is bool
+                     and type(v.get("relevant")) is bool)
+            verdicts[claim_id] = v if valid else None
     except llm.RateLimited:
         if STRICT:
             raise
-        log.warning("critic rate limited; answering with deterministic checks only")
+        log.warning("critic rate limited; withholding claims without a verdict")
         return [None] * len(claims)
-    except Exception as exc:  # the critic is an extra safeguard; never fail the answer because of it
+    except Exception as exc:
+        if STRICT:
+            raise
         log.warning("critic unavailable: %s", exc)
         return [None] * len(claims)
     res = []
@@ -102,6 +113,8 @@ def review(question: str, claims: list, context_texts: list, model: str) -> list
         if v is None:
             res.append(None)
             continue
-        res.append({"supported": bool(v.get("supported", True)), "relevant": bool(v.get("relevant", True)),
+        res.append({"supported": v["supported"], "relevant": v["relevant"],
                     "reason": str(v.get("reason", ""))[:160]})
+    if STRICT and any(v is None for v in res):
+        raise ValueError("critic returned missing or malformed verdicts")
     return res

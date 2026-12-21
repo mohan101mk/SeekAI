@@ -376,6 +376,14 @@ button:disabled { cursor: not-allowed; }
 .tile-ci { color: var(--ink-3); }
 .tile-pending { font-size: 15px; font-weight: 600; color: var(--ink-3); margin: 0 0 10px; line-height: 44px; }
 .tile-note { font-size: 12.5px; color: var(--ink-3); margin: 10px 0 0; line-height: 1.45; }
+.metric-table { width: 100%; border-collapse: collapse; background: var(--label); font-size: 14px; }
+.metric-table th, .metric-table td { padding: 12px 14px; border-bottom: 1px solid #eceeeb; text-align: left; vertical-align: top; }
+.metric-table thead { color: var(--ink-2); font-size: 12px; }
+.metric-table tbody th { font-weight: 600; }
+.metric-table td:last-child { color: var(--ink-2); }
+.metric-result { white-space: nowrap; }
+.metric-result strong { font-size: 18px; }
+.metric-result span { display: block; font-size: 12px; color: var(--ink-2); margin-top: 3px; }
 
 .chart { position: relative; background: var(--label); border-radius: 2px; padding: 18px 20px 16px; box-shadow: 0 1px 2px rgba(22, 24, 26, 0.07); }
 .chart .plot { position: relative; width: 100%; }

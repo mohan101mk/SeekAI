@@ -28,6 +28,16 @@ export async function deleteSession(sessionId) {
   return asJson(await fetch(`${BASE}/sessions/${sessionId}`, { method: "DELETE" }));
 }
 
+export async function listDocuments(sessionId) {
+  const data = await asJson(await fetch(`${BASE}/sessions/${sessionId}/documents`));
+  if (!Array.isArray(data.documents)) throw new Error("The API did not return a document inventory. Restart the API.");
+  return data.documents;
+}
+
+export async function getHealth() {
+  return asJson(await fetch(`${BASE}/health`));
+}
+
 /**
  * Streams an answer. The backend sends NDJSON lines:
  *   meta  -> { standalone_question, sources, timings_ms }
@@ -46,20 +56,42 @@ export async function streamQuery(sessionId, question, history, { onMeta, onToke
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    let newline;
-    while ((newline = buffer.indexOf("\n")) >= 0) {
-      const line = buffer.slice(0, newline).trim();
-      buffer = buffer.slice(newline + 1);
-      if (!line) continue;
-      const event = JSON.parse(line);
-      if (event.type === "meta") onMeta?.(event);
-      else if (event.type === "token") onToken?.(event.text);
-      else if (event.type === "done") onDone?.(event);
+  let sawMeta = false;
+  let completion = null;
+  function handle(line) {
+    if (!line.trim()) return;
+    const event = JSON.parse(line);
+    if (completion) throw new Error("Unexpected event after the answer completed.");
+    if (event.type === "meta" && !sawMeta) {
+      sawMeta = true;
+      onMeta?.(event);
+    } else if (event.type === "token" && sawMeta && typeof event.text === "string") {
+      onToken?.(event.text);
+    } else if (event.type === "done" && sawMeta) {
+      completion = event;
+    } else {
+      throw new Error("The API returned an invalid answer stream.");
     }
+  }
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let newline;
+      while ((newline = buffer.indexOf("\n")) >= 0) {
+        handle(buffer.slice(0, newline));
+        buffer = buffer.slice(newline + 1);
+      }
+    }
+    handle(buffer + decoder.decode());
+    if (!completion) throw new Error("The answer stream ended before completion. Try again.");
+    onDone?.(completion);
+  } catch (error) {
+    await reader.cancel().catch(() => {});
+    throw error;
+  } finally {
+    reader.releaseLock();
   }
 }
 

@@ -24,6 +24,8 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Optional
 
+from .config import MAX_DOCUMENT_CHARS, MAX_DOCUMENT_PAGES
+
 log = logging.getLogger("seekai.parsing")
 
 
@@ -165,6 +167,8 @@ def _split_margins(words: list, page_width: float):
 
 def _pdf_text_page(page, number: int) -> Page:
     words = page.extract_words(x_tolerance=1.5, y_tolerance=2, keep_blank_chars=False)
+    if len(words) > 50_000:
+        raise ValueError("PDF page contains too many words.")
     tables = []
     try:
         for t in page.find_tables():
@@ -200,6 +204,8 @@ def _ocr_page(pdf_path: str, index: int, number: int) -> Page:
         page = pdf[index]
         scale = 2.2
         width = page.get_width() * scale
+        if width * page.get_height() * scale > 25_000_000:
+            raise ValueError("PDF page is too large to OCR safely.")
         result, _ = _ocr_engine(page.render(scale=scale).to_numpy())
     finally:
         pdf.close()
@@ -249,7 +255,10 @@ def parse_pdf(path: str, ocr: str = "auto") -> ParsedDoc:
 
     t0 = time.perf_counter()
     pages, heights, n_ocr = [], {}, 0
+    extracted_chars = 0
     with pdfplumber.open(path) as pdf:
+        if len(pdf.pages) > MAX_DOCUMENT_PAGES:
+            raise ValueError("PDF contains too many pages.")
         for i, pg in enumerate(pdf.pages):
             number = i + 1
             heights[number] = pg.height
@@ -263,6 +272,9 @@ def parse_pdf(path: str, ocr: str = "auto") -> ParsedDoc:
                 except Exception as exc:
                     log.warning("OCR failed on page %s: %s", number, exc)
             pages.append(page)
+            extracted_chars += len(page.text) + sum(len(t.markdown()) for t in page.tables)
+            if extracted_chars > MAX_DOCUMENT_CHARS:
+                raise ValueError("PDF contains too much extracted text.")
     _drop_running_heads(pages, heights)
     return ParsedDoc(os.path.basename(path), pages, round(time.perf_counter() - t0, 2), n_ocr)
 

@@ -197,7 +197,7 @@ A cool, low-chroma gallery palette of painted green, plaster and white, with one
 
 A two-column application shell: a fixed 288px rail and a fluid main column (`minmax(0, 1fr)`) at full viewport height. The main column stacks a top bar (18px/56px padding), an optional error banner, a scrolling feed (40px top, 56px side gutters, content capped at 1040px) and a composer pinned to the bottom. The rail is a vertical flex stack with a 28px gap, and its footer is pushed down with `margin-top: auto`.
 
-Turns are separated by a plaster hairline with 36px/44px vertical rhythm. Evidence labels sit in an auto-fill grid (`minmax(260px, 1fr)`) with a 16px gap, so a top-3 result reads as one row on desktop. The welcome state is capped at 720px with 6vh of top air.
+Turns are separated by a plaster hairline with 36px/44px vertical rhythm. Evidence labels sit in an auto-fill grid (`minmax(260px, 1fr)`) with a 16px gap and wrap across rows as needed. The welcome state is capped at 720px with 6vh of top air.
 
 Below 960px the shell becomes a single column: the rail sits on top (max 42vh, 16px padding, tagline and drop copy hidden), side gutters shrink to 16px, the top bar and composer hint are hidden, and labels go to one column.
 
@@ -237,7 +237,7 @@ A white wall label for each retrieved passage.
 - **Anatomy:** an accession line in mono (rank `01 · file · p. N`, tertiary ink), a 700 title, a similarity row (mono score with a 3px plaster track and an ink fill proportional to the score), and an excerpt clamped to 4 lines.
 - **Stock:** white, 2px corners, 15/17/17px padding, Hung shadow, with a transparent 2px border reserved for focus.
 - **Hang-in:** on mount, labels rise 6px and fade in over 220ms with `cubic-bezier(0.16, 1, 0.3, 1)`, staggered 0, 50 and 100ms. The animation plays once and holds `backwards` only, so dimming can still act.
-- **Focus (signature interaction):** clicking or pressing Enter raises the label (`translateY(-2px)`, Focused shadow) with a full 2px ochre border. Its siblings dim to 0.45 opacity. The excerpt opens to the full chunk (max 300px, scrollable, edges faded by a mask) and scrolls to the matched sentence, which is highlighted in Ochre Tint. Escape or a second click releases it.
+- **Focus (signature interaction):** clicking or pressing Enter raises the label (`translateY(-2px)`, Focused shadow) with a full 2px ochre border. Its siblings dim to 0.45 opacity. The excerpt opens to the full chunk (max 300px, scrollable, edges faded by a mask) and scrolls to the verified quote or closest matched sentence, which is highlighted in Ochre Tint. Escape or a second click releases it.
 - **Invitation variant:** on the empty wall the same label device presents the bundled sample handbook with a ghost "Load sample" button.
 
 ### Rail Document List

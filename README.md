@@ -1,276 +1,256 @@
-# SeekAI 🔍
+# SeekAI
 
-SeekAI is a Retrieval-Augmented Generation (RAG) application for chatting with your documents. Upload PDFs, Word files, slides, spreadsheets and more, then ask questions and get **grounded, cited answers** that come only from your files.
+**Ask questions about your documents. Get answers you can verify.**
 
-Built with **LlamaIndex, Qdrant, Groq and HuggingFace embeddings**, served by a **FastAPI** REST API with a **React** frontend. A **Streamlit** UI on the same pipeline is kept as a lightweight alternative.
+SeekAI is a document question-answering application built with Retrieval-Augmented Generation (RAG). Upload files, ask questions in natural language, and inspect the passages behind each answer. It verifies individual claims and declines questions when the evidence is insufficient.
 
-## What's new in v2: answers you can check
+| **175** golden questions | **94.0%** evidence recall in context | **96.0%** evidence recall@10 |
+| :---: | :---: | :---: |
+| RERA evaluation set | Current v2 retrieval | Current v2 retrieval |
 
-v1 answered from retrieved chunks and trusted the model to stay grounded. v2 is built around one question: **can a reader verify every sentence, and does SeekAI know when it can't answer?** On a 175-question golden set over a scanned statute and a sale agreement, v2 gets the evidence in front of the model 95% of the time (v1: 36%). On a fresh held-out sample it answers 85% of answerable questions correctly, against v1's 56%, while staying as precise when it does answer (see [Evaluation](#evaluation)). What changed:
+[Quick start](#quick-start) · [Architecture](#architecture) · [Evaluation](#evaluation) · [API](#api) · [Development](#development)
 
-* **Layout-aware parsing.** pdfplumber word positions rebuild lines, statute margin notes are split from the body text, running heads are dropped, tables become Markdown, and pages without a usable text layer fall back to OCR (RapidOCR). On the scanned Act, v1's parser glued every word together ("Providedthatdifferentdates"), so 81 of 149 evidence quotes never reached the index.
-* **Section-aware chunks.** Chunks follow the document's own structure (chapters, numbered sections, schedules) and carry a `[Document | Section]` header, so a chunk about "refund within 45 days" knows it belongs to *Section 18, Return of amount*.
-* **Hybrid retrieval.** Dense (bge-small) and BM25 rankings are fused with reciprocal-rank fusion, so exact terms, section numbers and figures are found even when the embedding misses them.
-* **Question router.** Numeric, table and multi-part questions get a larger context and more lexical weight. (Honest note: on this set the router adds under one point; the parser, BM25 and chunking do the work.)
-* **Claim-level verification.** The model must answer as JSON claims, each with a cited block and a verbatim quote. Each quote is checked against the cited text, and every number in a claim must appear in the source or follow from shown arithmetic on quoted numbers (`15+15+15+15=60`). Unsupported claims are dropped before the answer is shown.
-* **A second-model critic.** Deterministic checks prove that a quote exists. They can't tell when a real quote is used for the wrong situation, like a definition of "person" cited for "family", or a general tax clause cited where the next proviso says the opposite. Each surviving claim goes to a separate model (`gpt-oss-safeguard-20b`, built for classifying against a written policy) with the cited passage. When a chunk ends mid-sentence, the critic also reads on into the next chunk. Claims it judges unsupported or off-question are removed.
-* **Calibrated abstention.** A small logistic model turns verification and retrieval signals into a confidence score. Below the threshold SeekAI declines instead of guessing. The threshold is fitted with leave-one-out cross-validation on the eval set, and the risk–coverage curve shows the trade-off.
-* **Evaluation as a product feature.** There is a golden set with machine-verified evidence, per-question failure tracing (parse → chunk → retrieve → rank → generate), ablations, robustness tests, a CI regression gate, and an evaluation dashboard in the React app (`#/evals`).
+## Features
 
-Everything from v1 is still here: multi-format uploads, streamed cited answers, conversational follow-ups, session isolation in one Qdrant collection, 24-hour retention, and the legacy pipeline itself (`SEEKAI_PIPELINE=legacy`).
+- **Document intelligence** — layout-aware PDF parsing, conditional OCR and section-aware chunking. Supports PDF, DOCX, PPTX, TXT, MD, CSV, HTML and JSON.
+- **Hybrid retrieval** — semantic search and BM25 keyword search, combined using Reciprocal Rank Fusion (RRF).
+- **Verified answers** — claim-level quotes, numeric checks, a semantic critic and confidence-based refusal.
+- **Conversational chat** — follow-up questions, clickable citations, claim checks and latency breakdowns.
+- **Session isolation** — scoped document retrieval, immediate clearing and automatic expiry after 24 hours.
+- **Evaluation dashboard** — reports, failure tracing, ablations and retrieval regression checks.
 
-## Architecture
+## Quick start
 
-```
-            ┌──────────────────────────── Ingestion ─────────────────────────────┐
- Upload ─► parse (pdfplumber words → lines, margin notes, tables; OCR fallback)
-        ─► section chunker (~350 tokens, never crosses a section, header per chunk)
-        ─► bge-small-en-v1.5 ─► Qdrant (payload: group_id, file, page, section, kind)
+**Requirements:** Python 3.12, Node.js 18+ and a [Groq API key](https://console.groq.com/keys).
 
-            ┌──────────────────────────── Query ─────────────────────────────────┐
- Question ─► condense with chat history ─► router (narrative / numeric / table / multi)
-          ─► dense top-k ⊕ BM25 top-k ─► reciprocal-rank fusion ─► context (4–7 blocks)
-          ─► relevance gate (skip the LLM if nothing is close)
-          ─► Groq LLM → JSON claims {text, block, quote, calc}
-          ─► verify each claim (quote in block, numbers supported) ─► drop the rest
-          ─► critic model: does the passage say this, about the thing asked? ─► drop the rest
-          ─► calibrated confidence ─► answer with [n] citations, or decline
-```
-
-| File | Purpose |
-|---|---|
-| `seekai/` | The v2 pipeline: `parsing`, `chunking`, `router`, `pipeline` (retrieval, generation, abstention), `verification`, `critic`, `matching`, `llm` (Groq client with disk cache), `config` (presets and ablation switches) |
-| `backend.py` | Shared setup (Qdrant, embeddings, prompts), the legacy pipeline, and the `answer_question` / `upsert_documents` entry points the UIs call |
-| `api.py` | FastAPI REST API, NDJSON streaming, read-only `/evals` endpoints for the dashboard |
-| `web/` | React (Vite) frontend: chat with evidence labels and claim checks (`#/`), evaluation dashboard (`#/evals`) |
-| `app.py` | Streamlit UI, a lightweight alternative on the same backend |
-| `eval.py`, `eval/` | Evaluation harness, golden sets, corpus manifest and fetcher, golden-set linter, ablation runner, CI gate |
-| `tests/` | Unit tests for matching, verification, routing and chunking |
-
-### Key design decisions
-
-* **Deterministic checks first, a model second.** Checking a quote against its source and a number against the quote is string matching and arithmetic. It is cheap and reproducible, and it can't hallucinate. Only claims that pass go to the critic model, which can only remove claims, never add or rewrite them. If the critic is unavailable, the answer goes out with the deterministic checks alone. The fuzzy matcher tolerates OCR slips ("prevrous", "ofthe") but never fuzzes digits, ordinals or negations, so "first slab" never matches "third slab".
-* **Abstention is a calibrated decision, not a prompt instruction.** v1 relied on the model saying "I cannot find the answer". v2 still lets it, but also declines when the evidence is weak, and the threshold comes from data (it maximises right answers minus twice the wrong ones, because a wrong answer costs more than a refusal).
-* **One shared collection + payload filtering instead of a collection per user.** Thousands of small collections waste memory in Qdrant, while a keyword payload index on `group_id` keeps filtered search fast. This is Qdrant's recommended multi-tenancy pattern.
-* **BM25 is computed per session at query time.** A session holds a handful of documents, so scoring its chunks in memory takes milliseconds and needs no second index to keep in sync.
-* **Metadata is hidden from embeddings.** `group_id`, timestamps, page and section are stored for filtering and citations, but excluded from the embedded text.
-* **Shared clients.** The Qdrant client, embedding model and pipeline are created once per process.
-
-## Setup
-
-Requires **Python 3.12**, **Node 18+** (for the React app) and a free **[Groq API key](https://console.groq.com/keys)**. No vector database server is needed: by default Qdrant runs embedded and stores vectors in `./qdrant_data`.
-
-**1. Install**
+### 1. Install dependencies
 
 ```bash
 git clone https://github.com/mohan101mk/SeekAI.git
 cd SeekAI
-python -m venv venv && source venv/bin/activate
+python3.12 -m venv venv
+source venv/bin/activate
 pip install -r requirements.txt
-pip install -r requirements-ocr.txt   # optional: OCR for image-only scans
-cd web && npm install && cd ..
+pip install -r requirements-ocr.txt  # Optional OCR support
+npm ci --prefix web
 ```
 
-**2. Configure:** copy the template and add your Groq key.
+### 2. Configure
 
 ```bash
 cp .env.example .env
 ```
 
-```
+Set your Groq key in `.env`:
+
+```dotenv
 groq=your_groq_api_key
-QDRANT_MODE=local                # vectors on disk in ./qdrant_data
-
-# Optional: use a Qdrant Cloud cluster instead of local mode
-# QDRANT_MODE=cloud
-# qdrant_endpoint=https://your-cluster.cloud.qdrant.io
-# qdrant_api=your_qdrant_api_key
-
-# Optional tuning
-# SEEKAI_PIPELINE=v2               # or "legacy" for the original v1 pipeline
-# SIMILARITY_CUTOFF=0.4
-# LLM_MODEL=openai/gpt-oss-120b
+QDRANT_MODE=local
 ```
 
-**3. Run:** see [Usage](#usage). The first start downloads the embedding model (`BAAI/bge-small-en-v1.5`, about 130 MB). Later starts load it from the local cache.
+Embedded Qdrant stores data in `./qdrant_data`. The embedding model (about 130 MB) is downloaded on first use and cached locally.
 
-> **Local mode** uses Qdrant's embedded engine. It needs no server or account, but only one process can open `./qdrant_data` at a time, so run the API *or* Streamlit, not both. Search compares every stored vector, which is fast for demo-sized data. For production, point it at Qdrant Cloud, or self-host Qdrant with `docker run -p 6333:6333 qdrant/qdrant` and set `qdrant_endpoint=http://localhost:6333`.
+### 3. Start both services
 
-## Usage
-
-**React app (recommended).** It needs two terminals and Node 18+.
+**Terminal 1 — FastAPI** (from the project root)
 
 ```bash
-uvicorn api:app --port 8000          # terminal 1: the API (docs at http://localhost:8000/docs)
+venv/bin/python -m uvicorn api:app --port 8000
 ```
+
+**Terminal 2 — React** (from the project root)
+
 ```bash
-cd web && npm install && npm run dev # terminal 2: the UI at http://localhost:5173
+cd web
+npm run dev
 ```
 
-Vite proxies `/api/*` to the FastAPI server, so the browser talks to one origin. The app offers a bundled sample handbook (`web/public/sample/`) with suggested questions: a fact lookup, a follow-up that relies on chat history, and an out-of-scope question that should be declined.
+| Service | URL |
+| --- | --- |
+| SeekAI chat | [localhost:5173](http://localhost:5173) |
+| Evaluation dashboard | [localhost:5173/#/evals](http://localhost:5173/#/evals) |
+| API documentation | [localhost:8000/docs](http://localhost:8000/docs) |
+| Health check | [localhost:8000/health](http://localhost:8000/health) |
 
-What the UI shows:
-* **Documents rail:** each file's bar is proportional to its chunk count, with pages, chunks and indexing time.
-* **Streamed answers:** when a follow-up was rewritten, the standalone query is shown as "Searched as …".
-* **Claim check (v2):** under each answer, how many claims matched a quote in the source, the calibrated confidence, and any claims that were removed and why. Refusals say which safeguard fired (nothing relevant retrieved, model found no answer, claims failed verification, or low confidence).
-* **Evidence labels:** the cited chunks with file, page, section, similarity score and excerpt. The sentence that best matches the question and answer is highlighted (a word-overlap match computed in the browser). Clicking a label expands the full chunk and dims the others.
-* **Timing line:** rewrite, retrieval, first-token and total latency for every answer, and whether the LLM was called at all.
+Try the bundled sample handbook, then ask a follow-up question or something outside the document to see how refusal works.
 
-**Streamlit UI (alternative)**
-```bash
-streamlit run app.py
+## Architecture
+
+```mermaid
+flowchart LR
+    UI["React · Vite"] <-->|"HTTP / NDJSON"| API["FastAPI"]
+    API --> P["SeekAI v2 pipeline"]
+    P --> E["Local BGE embeddings"]
+    P <-->|"Vectors + metadata"| DB[(Qdrant)]
+    P <-->|"Generate + critique"| G["Groq API"]
 ```
 
-> If your virtual environment was moved after it was created, call the tools through Python: `venv/bin/python -m uvicorn ...`, `venv/bin/python -m streamlit ...`.
+| Layer | Technology | Responsibility |
+| --- | --- | --- |
+| Frontend | React, Vite | Upload, chat, evidence and reports |
+| API | FastAPI | Sessions, validation, streaming and access controls |
+| Document processing | pdfplumber, RapidOCR, LlamaIndex readers | Text, tables, sections and page provenance |
+| Retrieval | BGE-small, Qdrant, BM25 | Dense and lexical search |
+| Generation | Groq GPT-OSS 120B | Structured claims with evidence quotes |
+| Verification | Python, GPT-OSS Safeguard 20B | Quote, number and semantic checks |
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/sessions` | Create a session ID |
-| `POST` | `/sessions/{id}/documents` | Upload a file (multipart) and get ingestion stats back |
-| `GET` | `/sessions/{id}/documents` | List the session's files |
-| `POST` | `/sessions/{id}/query` | `{"question": "...", "history": [...]}` → answer, sources, timings |
-| `POST` | `/sessions/{id}/query/stream` | Same input, streamed as NDJSON: `meta` (sources, rewrite, retrieval timing), `token`…, `done` (final timings) |
-| `DELETE` | `/sessions/{id}` | Delete all of the session's data |
-| `GET` | `/health` | Status and the active pipeline (`v2` or `legacy`, retrieval mode, top-k) |
-| `GET` | `/evals`, `/evals/{name}` | Evaluation report summaries / one full report (feeds the dashboard) |
+### Document ingestion
 
-v2 query responses also carry `claims` (text, cited block, quote, `verified`, reason), `confidence`, `route`, `refusal_reason` and the calibrated `threshold`.
+```mermaid
+flowchart LR
+    A["Upload file"] --> B["Parse layout"]
+    B --> C{Usable text?}
+    C -->|Yes| D["Section chunks"]
+    C -->|No · PDF| O["OCR fallback"] --> D
+    D --> E["384-d embeddings"] --> F[(Qdrant)]
+```
+
+Chunks preserve document headings and section boundaries with a 350-token cap. Each stored point carries its text, vector, session ID, unique upload ID, source page, section and upload timestamp. The parser retains table structure where possible.
+
+### Question answering
+
+```mermaid
+flowchart TD
+    Q["User question"] --> W["Rewrite follow-up if needed"]
+    W --> R["Question router"]
+    R --> D["Dense search"]
+    R --> B["BM25 search"]
+    D --> F["Rank fusion · 4–7 context chunks"]
+    B --> F
+    F --> G{Relevant evidence?}
+    G -->|Yes| L["Generate claims + quotes"]
+    G -->|No| N["Decline"]
+    L --> V["Verify quotes and numbers"]
+    V --> C["Semantic critic"]
+    C --> S{Sufficient confidence?}
+    S -->|Yes| A["Verified answer + citations"]
+    S -->|No| N
+```
+
+1. A rule-based router adjusts the context size and lexical weight for narrative, numeric, table and multi-part questions.
+2. Dense and BM25 retrieval search active documents in the current session. RRF combines their ranks.
+3. A relevance gate skips generation when retrieval is too weak. The generator returns JSON claims with a cited block, quote and optional calculation.
+4. Python checks the quote and numbers against the source. A separate critic checks whether each retained claim is supported and relevant. Missing critic verdicts cause the affected claims to be withheld.
+5. A confidence gate decides whether to answer. The API delivers the verified text with numbered citations, or a refusal reason.
+
+For example, if a source says *“Up to 10 unused days can be carried forward”*, a claim of 20 days fails numeric verification. A real quote used in the wrong context can still fail the semantic critic.
+
+### Defaults
+
+| Parameter | Value |
+| --- | --- |
+| Section chunk cap / overlap | 350 tokens / up to 2 lines |
+| Embedding model | `BAAI/bge-small-en-v1.5` (384 dimensions, local CPU) |
+| Retrieval candidates / selected context | 20 per search / 4–7 chunks |
+| Relevance / confidence gates | 0.4 / 0.5 |
+| Conversation history | Last 3 Q/A pairs |
+| File and session limits | 20 MB/file · 20 files · 100 MB · 2,500 chunks/session |
+| Retention | 24 hours, with a cleanup worker every minute |
+
+See [pipeline configuration](seekai/config.py) for available presets and [environment template](.env.example) for model and storage settings. The original dense-only pipeline is available via `SEEKAI_PIPELINE=legacy`.
 
 ## Evaluation
 
-The v1 eval asked 15 questions about a 2-chunk handbook and scored 100%, which proved nothing. v2 ships an evaluation built to find failures, and to say *where* in the pipeline each one happened.
+The [RERA golden set](eval/golden/rera_v1.json) contains **175 questions** over two public real-estate documents, a scanned gazette copy of the RERA Act and Bihar's proforma sale agreement. It covers facts, figures, tables, multi-hop questions, follow-ups and 26 questions that should be refused or corrected.
 
-### The golden set
+### Retrieval results
 
-[`eval/golden/rera_v1.json`](eval/golden/rera_v1.json) has **175 questions** over two public documents of different difficulty:
+All three runs use the same 149 answerable questions from the full set. Retrieval-only evaluation requires no LLM calls.
 
-| Document | Pages | Why it's hard |
-|---|---|---|
-| Real Estate (Regulation and Development) Act, 2016, scanned gazette copy | 39 | A phone-scanner OCR text layer with glued words, OCR slips ("thiity", "prevrous") and margin notes spliced into lines |
-| Bihar RERA proforma agreement for sale | 24 | Long contract clauses, a payment-plan schedule, blank price tables, typos in the original ("forth-five days") |
+| Metric | Legacy v1 | Previous v2 | Current v2 |
+| --- | ---: | ---: | ---: |
+| Evidence recall in model context | 36.2% | 95.3% | **94.0%** |
+| Evidence recall@10 | 45.0% | 96.0% | **96.0%** |
+| MRR@10 | 0.314 | 0.789 | **0.800** |
 
-| Category | n | What it tests |
-|---|---|---|
-| fact | 76 | single-passage lookups |
-| numeric | 41 | figures, days, percentages, penalties (checked with tolerances, and word numbers are parsed) |
-| table | 17 | schedules and the payment plan |
-| multi_hop | 9 | combining the agreement and the Act |
-| follow_up | 6 | questions that only make sense with chat history |
-| unanswerable_near_miss | 12 | plausible questions the documents don't answer (stamp duty, the project's RERA number) |
-| unanswerable_offtopic | 6 | nothing to do with the documents |
-| false_premise | 8 | questions that assume something the documents contradict ("Why does the Act allow a 25% advance?") |
+The current run passes the retrieval regression gate. The historical [ablation study](eval/reports/ablations.md) shows that layout-aware parsing, hybrid search and section-aware chunks contribute most to the improvement.
 
-Every answerable question carries a verbatim evidence quote. [`eval/verify_golden.py`](eval/verify_golden.py) checks each quote against the PDF and records its page, and CI runs it, so the golden set can't silently drift from the corpus. 40 questions are marked `core` for end-to-end runs, because Groq's free tier allows 100 LLM calls per model per day. The PDFs are committed under `eval/corpus/files/`: [`eval/fetch_corpus.py`](eval/fetch_corpus.py) verifies their SHA-256 hashes (and re-downloads any that are missing).
+### End-to-end results
 
-### Failure tracing
+The current GPT-OSS 120B run uses a reference-based GPT-OSS 20B judge to score answers against golden answers and evidence. It paused after 100 questions when the provider quota was reached.
 
-For every question, `eval.py` follows the evidence quote through the pipeline and records the first stage that lost it:
+| Metric | Current partial run |
+| --- | ---: |
+| Progress | 100 / 175 |
+| Answer accuracy | 84.0% |
+| Selective accuracy (correct when answered) | 90.3% |
+| Coverage (answered) | 93.0% |
+| False-refusal rate | 7.0% |
+| Retrieval p50 | 51.5 ms |
+| End-to-end p50 (includes quota waits) | 21.14 s |
 
-`parse_loss` (not in the parsed text) → `chunk_split` (split across chunks) → `retrieval_miss` (not in the top 10) → `ranking_miss` / `cutoff_drop` (retrieved but not shown to the model) → `false_refusal` / `generation_error` (shown, but the answer was refused or wrong) → `abstention_failure` (should have declined, didn't).
+All 100 completed cases are answerable; full-set accuracy and unanswerable-case refusal metrics are pending. Earlier runs used keyword and number scoring, so comparisons across judge methods require care.
 
-Numbers come with 95% bootstrap intervals. Answer correctness is checked deterministically (required terms and numbers with tolerances), not by an LLM judge.
+**Reports:** [Current retrieval](eval/reports/rera_v1-v2-retrieval-current.md) · [Partial end-to-end](eval/reports/rera_v1-full-v2-120b-reference-judge.md) · [Resume status](eval/reports/rera_v1-full-v2-120b-reference-judge-resume.md) · [Historical core results](eval/reports/rera_v1-core-v2-20b.md) · [Historical held-out results](eval/reports/rera_v1-holdout-v2-qwen.md) · [All reports](eval/reports/)
 
-### Results
+### Reproduce
 
-**Retrieval** (all 149 answerable questions, no LLM calls):
-
-| | legacy (v1) | v2 |
-|---|---|---|
-| Evidence reached the model | 36.2% [28–44] | **95.3%** [92–99] |
-| Evidence in top 10 | 45.0% [37–53] | **96.0%** [93–99] |
-| MRR@10 | 31.4% [25–38] | **78.9%** [74–84] |
-| Evidence lost in parsing | 81 | **0** |
-
-**End to end** (40 core questions, both pipelines on Groq `gpt-oss-20b`):
-
-| | legacy (v1) | v2 |
-|---|---|---|
-| Correct answers (30 answerable) | 43.3% [27–60] | **83.3%** [70–97] |
-| Right when it answered | 77.8% [57–95] | **92.9%** [82–100] |
-| Questions answered | 45.0% | 70.0% |
-| Refused though the evidence was shown | 46.7% | **10.0%** |
-| Declined or corrected the 10 trap questions | 90.0% | **100%** |
-
-**Held-out checks.** The core set was used to find and fix errors, so it flatters v2. Two held-out samples measure it honestly. Each has 30 questions sampled by category from questions never inspected while building v2, and the second excludes the first.
-
-*Sample 1* (both pipelines on `gpt-oss-120b`, run before the critic and the last verifier fixes):
-
-| | legacy (v1) | v2 |
-|---|---|---|
-| Evidence reached the model | 38.5% [19–58] | **88.5%** [73–100] |
-| Correct answers (26 answerable) | 61.5% [42–81] | **69.2%** [50–85] |
-| Right when it answered | **100%** | 81.8% [64–96] |
-| Questions answered | 53.3% | 73.3% |
-| Refused though the evidence was shown | 38.5% | 19.2% |
-
-This sample was humbling. Retrieval was clearly better, but end to end the intervals overlapped, and the stronger model made legacy so cautious that it was never wrong when it answered. Error analysis of v2's nine misses drove the next round of work:
-* Three correct claims on the scanned Act were rejected by the verifier, because the model elided a quote with "…" or copied OCR-glued words like "ofsixty days". The verifier now handles both, and re-anchors a claim to the source sentence when the model's quote is unusable.
-* One answer was verified but wrong: a definition of "person" cited for "family". That led to the critic.
-
-*Sample 2* (fresh, both pipelines on `qwen3.8-27b`, a model family not used anywhere during development; v2 with all fixes and the critic):
-
-| | legacy (v1) | v2 |
-|---|---|---|
-| Evidence reached the model | 44.4% [26–63] | **100%** |
-| Correct answers (27 answerable) | 55.6% [37–74] | **85.2%** [70–96] |
-| Right when it answered | **93.8%** [79–100] | 92.0% [80–100] |
-| Questions answered | 53.3% | **83.3%** |
-| Refused though the evidence was shown | 40.7% | **7.4%** |
-| Declined or corrected the 3 trap questions | 100% | 100% |
-
-Paired on the same 27 answerable questions, v2 gets 29.6 points more right (bootstrap 95% CI 7–52): 10 questions only v2 got right, 2 only legacy did. v2 answers far more often at about the same precision. Its four misses:
-* one scoring artefact: "the allottee is prohibited from removing any wall" fails a check for "not" or "no";
-* one incomplete answer, which left out the two-thirds consent;
-* two correct answers withheld. In one, the scan reads "thiity days". In the other, Qwen's quote itself was garbled ("12ectify").
-
-The critic made one wrong removal: on the scan's "ofsixty- five years" it read the age limit as sixty. Both OCR problems now have general fixes with unit tests: number words with a single OCR-confusable letter, and normalised text for the critic. Because they were found on this sample, the replay with them (88.9% correct, 92.3% right when answered) is post-hoc, not a held-out result. The same replay lifts sample 1 to 84.6% correct and 88.0% right when answered.
-
-**What each part buys.** Retrieval-only ablations, each switching off one v2 feature ([full table](eval/reports/ablations.md)):
-
-| Run | Evidence reached the model |
-|---|---|
-| v2 | **95.3%** |
-| without the layout-aware parser | 44.3% |
-| without BM25 fusion (dense only) | 81.9% |
-| with 512-token windows instead of section chunks | 86.6% |
-| with the legacy context size (top 3) | 89.9% |
-| without the question router | 94.6% |
-| forcing RapidOCR instead of the scan's text layer | 45.6% |
-| robustness: 3% / 8% simulated OCR noise | 87.2% / 63.1% |
-| robustness: 27 core questions reworded by a home buyer | 85.2% (legacy 37.0%) |
-
-The parser does most of the work. On the scan, v1's pypdf extraction lost the spaces between words, so 81 evidence quotes simply weren't in the index. BM25 fusion and section chunks each add a clear margin. The router barely matters here, and forcing OCR makes things *worse*: the scan's own text layer beats a fresh RapidOCR pass.
-
-**Verification, the critic and abstention, honestly.** The same model outputs were replayed from cache with each check switched off (`--set verify=false`, `--set critic=off`, `--set abstain=none`):
-
-* **The critic** caught two wrong answers that every deterministic check passed. In fp-001, a false-premise question about tax increases was "confirmed" with a real clause, while the next proviso says the opposite. In act-007, a definition of "person" was cited for "family". It also wrongly removed one correct answer (act-061, "a penalty of up to ten per cent"), because the passage allows a further 10% for continued violations. That is a completeness judgment, which isn't the critic's job. Net effect: core goes from 86.7% correct and 90.0% right when answered to 83.3% and 92.9%, and the trap questions from 9/10 to 10/10. Held-out sample 1 goes from 84.6% to 88.0% right when answered at no cost, and sample 2 is unchanged. It's a modest trade on small samples, and the policy fix for act-061 is on the roadmap.
-* **Claim verification** changes no outcome on core with the current verifier. The one answer it withheld in earlier runs turned out to be a true claim it couldn't read (the scan says "thiity days"), on an answer that was incomplete anyway. None of the models here invented quotes or figures on these questions, so the deterministic checks act as a floor: they guarantee that every shown claim has a real quote and real numbers, and they decide which claims the critic sees. What they can't catch are real quotes used for the wrong situation, which is the critic's job.
-* **Getting the verifier this far took error analysis.** It used to reject correct claims that quoted a typo'd number word ("forth-five days"), OCR-garbled or glued text ("ofsixty", "thiity"), or an elided quote ("…"), or whose quote the model had stitched together. Each fix is a general rule with unit tests, and none fuzzes digits, ordinals or negations. Before the first fixes, core was at 80.0% correct.
-* **The calibrated confidence threshold changes nothing.** A logistic refit (`--calibrate`) couldn't separate right from wrong answers out of sample, so it was rejected rather than shipped.
-
-**Latency.** Retrieval takes about 55 ms p50 for both pipelines. On the free tier, end-to-end latency is dominated by Groq's tokens-per-minute throttling during batch evals (legacy 8.9 s, v2 13.3 s p50). Interactively, a v2 answer on the sample handbook takes under 1 s before the critic. The critic adds one call of about 0.3–0.5 s, but its 2,000 tokens-per-minute free-tier limit made nearly every critic call in the batch evals wait 20 s or more.
-
-### Running it
+Run from the project root with the virtual environment activated. Evaluation uses a separate local Qdrant store.
 
 ```bash
-python eval/fetch_corpus.py eval/corpus/rera.manifest.json       # verify (or download) and checksum the PDFs
-python eval/verify_golden.py eval/golden/rera_v1.json             # every evidence quote is in the corpus
-python eval.py --golden eval/golden/rera_v1.json --retrieval-only # retrieval metrics, no LLM, about 1 minute
-python eval.py --golden eval/golden/rera_v1.json --core           # end to end on the 40 core questions
-python eval.py --golden eval/golden/rera_v1.json --holdout 30     # end to end on a held-out sample
-python eval.py ... --pipeline legacy                              # the v1 pipeline, for comparison
-python eval.py ... --set chunker=sentence --set retrieval=dense   # any config field, for ablations
-python eval/ablations.py                                          # the full retrieval ablation grid
+# Verify the corpus and golden evidence
+python eval/fetch_corpus.py eval/corpus/rera.manifest.json
+python eval/verify_golden.py eval/golden/rera_v1.json
+
+# Full retrieval benchmark (no Groq calls)
+python eval.py --golden eval/golden/rera_v1.json --retrieval-only --label v2-retrieval-local
+
+# Smaller end-to-end runs (requires Groq)
+python eval.py --golden eval/golden/rera_v1.json --core --label v2-core-local
+python eval.py --golden eval/golden/rera_v1.json --holdout 30 --label v2-holdout-local
 ```
 
-Reports go to `eval/reports/` as Markdown and JSON. The React app's **Evaluation** page (`#/evals`) charts them. LLM responses are cached on disk during evals (`.cache/llm/`), so reruns and post-processing ablations are free.
+Use `--pipeline legacy` for baseline runs, `--set FIELD=VALUE` for ablations, and `--judge-model` to configure the reference judge. Reports include per-question failure tracing, confidence intervals and stage timings. Evaluation-only caching allows identical model requests to be replayed.
 
-**CI gate.** [`.github/workflows/eval.yml`](.github/workflows/eval.yml) runs the unit tests, lints the golden set, runs the retrieval eval on all 175 questions and fails the build if it drops below the floors in [`eval/gate.json`](eval/gate.json). It needs no API key, because retrieval-only runs make no LLM calls.
+## API
 
-## Limitations and roadmap
+Interactive request schemas are available at `/docs`.
 
-* **One domain, one annotator.** The golden set covers Indian real-estate law and contracts. The questions were written by one person (with AI help) and the evidence was machine-checked, but answers were not double-annotated. Treat the numbers as a careful case study, not a benchmark.
-* **Small end-to-end samples.** Groq's free tier allows 100 requests per model per day, so the end-to-end runs use a 40-question core subset plus two 30-question held-out samples, and their intervals are wide (±10–15 points). Retrieval metrics use all 175 questions and need no LLM.
-* **OCR is a fallback, not a strength.** On this scan, re-OCRing with RapidOCR is far worse than the existing text layer (45.6% vs 95.3% evidence recall), because it glues words together. A vision-language OCR would be the next step for image-only scans.
-* **The critic is a model, so it can be wrong.** It removed one correct answer on core because the passage said more than the claim. A policy line saying that "the passage says more" is not a reason to reject is the next step, but it needs a fresh critic run to measure. It catches a real quote used for the wrong situation, which string matching cannot. But it is a 20B model judging legal text, so treat it as a second reader, not a proof. It needs one extra API call per answer, and on Groq's free tier it is the slowest step (2,000 tokens per minute). An NLI cross-encoder was tried first and rejected: it missed the "family" error outright and scored many correct paraphrases ("45" vs "forty-five", corrections of a false premise) as unsupported.
-* **Abstention is only as good as its features.** The confidence model uses verification and retrieval signals, and on this set they don't predict the remaining errors. It ships with a conservative hand-set prior. `eval.py --calibrate` refits it on your own questions, and saves the fit only if it beats the current model under leave-one-out cross-validation.
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Storage readiness and active pipeline |
+| POST | `/sessions` | Create a session |
+| POST / GET | `/sessions/{id}/documents` | Upload or list documents |
+| POST | `/sessions/{id}/query` | Answer, citations, claims and timings |
+| POST | `/sessions/{id}/query/stream` | NDJSON stream: meta → verified text → done |
+| DELETE | `/sessions/{id}` | Clear session data |
+| GET | `/evals`, `/evals/{name}` | Evaluation reports |
+
+### Deployment and access
+
+- Local Qdrant mode requires one API process. For multiple workers, configure Qdrant Cloud or a Qdrant server using `.env.example`. Storage failures return HTTP 503.
+- Remote API access requires `SEEKAI_API_KEY` (sent in `X-API-Key`) and configured frontend origins via `SEEKAI_ALLOWED_ORIGINS`. For a public frontend, use an authenticated HTTPS reverse proxy that supplies the key server-side. Keep session UUIDs private.
+- Upload and query requests are bounded by size, rate and concurrency limits. HTTP 429 includes a `Retry-After` header.
+
+## Development
+
+| Path | Purpose |
+| --- | --- |
+| [`api.py`](api.py) | FastAPI endpoints and lifecycle |
+| [`backend.py`](backend.py) | Shared models, Qdrant storage and session operations |
+| [`seekai/`](seekai/) | Parsing, chunking, retrieval, routing, verification and generation |
+| [`web/`](web/) | React frontend and evaluation dashboard |
+| [`eval.py`](eval.py), [`eval/`](eval/) | Evaluation harness, golden data, reports and regression gate |
+| [`tests/`](tests/) | Python tests |
+
+```bash
+pip install -r requirements-dev.txt
+python -m pip check
+python -m pytest -q tests
+npm test --prefix web
+npm run build --prefix web
+```
+
+The [CI workflow](.github/workflows/eval.yml) runs backend and frontend tests, validates the golden set and checks retrieval against the [regression thresholds](eval/gate.json) without a Groq API key.
+
+## Limitations
+
+| Area | Current limitation |
+| --- | --- |
+| Evaluation | A single legal domain and one annotator. Current end-to-end results are partial. |
+| OCR | Complex tables and poor-quality scans can lose evidence. |
+| Verification | A semantic critic can misjudge a claim and adds inference latency. |
+| Confidence | Default heuristic weights need calibration on independent data. |
+| Scale | Embedded storage supports one process, and inference is subject to provider quotas. |
+
+Further reading: [Design notes](DESIGN.md) · [Product overview](PRODUCT.md)
