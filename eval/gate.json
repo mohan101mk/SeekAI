@@ -1,6 +1,12 @@
 {
   "report": "eval/reports/rera_v1-v2-retrieval.json",
   "comment": "Floors for the retrieval-only v2 run on all 175 questions (no LLM calls). Current values: recall@context 95.3%, recall@10 96.0%, MRR 78.9%. Raise these when the pipeline improves; never lower them to make a PR pass.",
+  "expected": {
+    "golden": "rera_v1",
+    "mode": "retrieval-only",
+    "subset": "all",
+    "n_questions": 175
+  },
   "floors": {
     "evidence_recall@context (what the LLM saw)": 0.9,
     "evidence_recall@10": 0.92,

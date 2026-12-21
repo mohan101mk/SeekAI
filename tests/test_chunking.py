@@ -36,3 +36,25 @@ def test_tables_become_their_own_chunks():
 def test_readable_flags_text_without_spaces():
     assert readable("The promoter shall refund the amount received with interest within forty-five days.")
     assert not readable("Thepromotershallrefundtheamountreceivedwithinterest withinfortyfivedays andmore words here x")
+
+
+def test_short_and_uppercase_documents_are_indexable():
+    for content in ("Fee is $50.", "TOTAL FEES ARE NONREFUNDABLE"):
+        chunks = chunk_document(ParsedDoc("short.txt", [Page(1, [Line(content)])]))
+        assert len(chunks) == 1 and content in chunks[0].text
+
+
+def test_long_line_is_split_without_loss_or_duplicate_tail():
+    words = [f"word{i}" for i in range(1000)]
+    document = ParsedDoc("long.txt", [Page(1, [Line(" ".join(words))])])
+    chunks = chunk_document(document, max_tokens=100, overlap_lines=0)
+    assert len(chunks) > 1
+    assert all(len(c.text.split()) <= 100 for c in chunks)
+    assert [w for c in chunks for w in c.text.split("\n", 1)[1].split()] == words
+
+
+def test_long_unbroken_text_is_not_truncated():
+    content = "a" * 1000
+    chunks = chunk_document(ParsedDoc("long.txt", [Page(1, [Line(content)])]), max_tokens=30, overlap_lines=0)
+    assert "".join(c.text.split("\n", 1)[1] for c in chunks) == content
+    assert all(len(c.text) <= 124 for c in chunks)

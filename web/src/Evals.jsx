@@ -32,7 +32,7 @@ const E2E_METRICS = [
   ["abstention_recall (refused or corrected | should refuse)", "Declined or corrected", "of unanswerable or false-premise questions"],
   ["selective_accuracy (right | answered)", "Right when it answered", "of answers given"],
   ["coverage (answered / all)", "Questions answered", "of all questions"],
-  ["false_refusal_rate", "Refused though evidence was shown", "lower is better"],
+  ["false_refusal_rate", "Answerable questions refused", "lower is better"],
 ];
 
 /** Charts lay out in real pixels so text never scales with the viewBox. */
@@ -52,65 +52,101 @@ function useWidth(fallback = 760) {
 
 const pct = (v, d = 1) => (v == null ? "–" : `${(v * 100).toFixed(d)}%`);
 const metric = (rep, key) => rep?.metrics?.[key];
+const mrr = (v) => v == null ? "N/A" : v.toFixed(3);
 
 function isDefaultV2(p) {
   return (
     p.name === "v2" && p.parser === "layout" && p.chunker === "section" && p.retrieval === "hybrid" &&
-    p.generation === "claims" && p.verify && p.abstain === "calibrated" && !p.noise && p.critic !== "off"
+    p.generation === "claims" && p.verify && p.abstain === "calibrated" && !p.noise && p.critic !== "off" &&
+    p.top_k === 4 && p.router && p.ocr === "auto"
   );
 }
 
+const scoringLabel = (report) => report?.scoring?.method === "reference-judge-v1"
+  ? `Reference-based judge (${report.scoring.model})` : "Historical term and number checks";
+const comparisonKey = (report) => JSON.stringify([report.models?.llm, report.scoring?.method || "keyword-v1", report.scoring?.model, report.n_questions, report.case_set_sha256]);
+
 /** Pick the reports the headline compares: the newest default run of each pipeline. */
 function pickHeadline(reports) {
-  const newest = (xs) => xs.sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1))[0];
-  const main = reports.filter((r) => r.golden === "rera_v1");
+  const newest = (xs) => [...xs].sort((a, b) => (a.timestamp < b.timestamp ? 1 : -1))[0];
+  const pair = (rs) => {
+    const candidates = rs.filter((r) => r.pipeline.name === "legacy" || isDefaultV2(r.pipeline));
+    const groups = [...new Set(candidates.map(comparisonKey))].map((key) => {
+      const matching = candidates.filter((r) => comparisonKey(r) === key);
+      return { legacy: newest(matching.filter((r) => r.pipeline.name === "legacy")),
+               v2: newest(matching.filter((r) => isDefaultV2(r.pipeline))) };
+    });
+    const paired = groups.filter((g) => g.legacy && g.v2);
+    const choices = paired.length ? paired : groups;
+    const timestamp = (g) => [g.legacy?.timestamp || "", g.v2?.timestamp || ""].sort().at(-1);
+    return choices.sort((a, b) => timestamp(b).localeCompare(timestamp(a)))[0] || {};
+  };
+  const main = reports.filter((r) => r.golden === "rera_v1" && !r.incomplete && !r.failures?.error);
   const e2e = main.filter((r) => r.mode === "end-to-end" && r.subset === "core");
+  const corePair = pair(e2e);
   const hold = main.filter((r) => r.mode === "end-to-end" && String(r.subset).startsWith("holdout"));
   // one comparison per held-out sample (seed), oldest first; post-hoc replays never headline
   const samples = [...new Set(hold.map((r) => r.subset))].sort().map((subset) => {
     const rs = hold.filter((r) => r.subset === subset);
     const clean = rs.filter((r) => !r.label.includes("-posthoc"));
+    const matching = pair(clean);
     return {
       subset,
-      legacy: newest(clean.filter((r) => r.pipeline.name === "legacy")),
-      v2: newest(clean.filter((r) => isDefaultV2(r.pipeline))),
-      posthoc: newest(rs.filter((r) => r.label.includes("-posthoc") && isDefaultV2(r.pipeline))),
+      ...matching,
+      posthoc: matching.v2 && newest(rs.filter((r) => r.label.includes("-posthoc") && isDefaultV2(r.pipeline)
+        && comparisonKey(r) === comparisonKey(matching.v2))),
     };
   });
   const ret = main.filter((r) => r.mode === "retrieval-only" && r.subset === "all");
   return {
-    legacyE2E: newest(e2e.filter((r) => r.pipeline.name === "legacy")),
-    v2E2E: newest(e2e.filter((r) => isDefaultV2(r.pipeline))),
+    legacyE2E: corePair.legacy,
+    v2E2E: corePair.v2,
+    latestE2E: newest(reports.filter((r) => r.golden === "rera_v1" && r.mode === "end-to-end" &&
+      r.subset === "all" && isDefaultV2(r.pipeline))),
     samples,
-    legacyRet: ret.find((r) => r.label === "legacy-retrieval"),
-    v2Ret: ret.find((r) => r.label === "v2-retrieval"),
+    v2Ret: newest(ret.filter((r) => r.label === "v2-retrieval" || r.label === "v2-retrieval-current")),
   };
 }
 
-/* ------------------------------ Stat tile ------------------------------ */
+/* -------------------------- Metric definitions ------------------------- */
 
-function Tile({ title, v2, legacy, note }) {
+function MetricTable({ report, retrievalOnly = false }) {
+  const answered = Math.round((metric(report, "coverage (answered / all)")?.value ?? 0) * report.n_questions);
+  const refused = report.n_questions - answered - (report.failures?.error ?? 0);
+  const retrieval = [
+    ["evidence_recall@context (what the LLM saw)", "Context recall", "Questions with all required evidence in the final context ÷ answerable questions", report.n_answerable],
+    ["evidence_recall@10", "Recall@10", "Questions with all required evidence among the top 10 candidates ÷ answerable questions", report.n_answerable],
+    ["MRR@10", "MRR@10", "Mean of 1 ÷ rank of the lowest-ranked required evidence, where the first rank is 1 (0 if evidence is missing from top 10)"],
+  ];
+  const answers = [
+    ["answer_accuracy (answerable)", "Answer accuracy", "Correct answers ÷ answerable questions (refusals count as misses)", report.n_answerable],
+    ["selective_accuracy (right | answered)", "Selective accuracy", "Correct answers or premise corrections ÷ questions actually answered", answered],
+    ["coverage (answered / all)", "Coverage", "Questions actually answered ÷ all evaluated questions", report.n_questions],
+    ["false_refusal_rate", "False refusal rate ↓", "Answerable questions refused ÷ answerable questions", report.n_answerable],
+    ["abstention_recall (refused or corrected | should refuse)", "Abstention recall", "Correct refusals or premise corrections ÷ questions that should be refused or corrected", report.n_unanswerable],
+    ["abstention_precision (should refuse | refused)", "Abstention precision", "Refusals of questions that should be refused or corrected ÷ all refusals", refused],
+    ["overall_ok (every question)", "Overall success", "Correct answers, refusals or premise corrections ÷ all evaluated questions", report.n_questions],
+  ];
   return (
-    <div className="tile">
-      <p className="tile-title">{title}</p>
-      {v2?.value != null ? <p className="tile-value">{pct(v2.value, 0)}</p> : <p className="tile-pending">v2 not run yet</p>}
-      <p className="tile-meta">
-        {v2?.value != null && (
-          <>
-            <span className="mono">v2 {pct(v2.value)}</span>
-            {v2.ci95 && (
-              <span className="mono tile-ci">
-                {" "}
-                [{pct(v2.ci95[0], 0)}–{pct(v2.ci95[1], 0)}]
-              </span>
-            )}
-            <br />
-          </>
-        )}
-        <span className="mono">legacy {pct(legacy?.value)}</span>
-      </p>
-      {note && <p className="tile-note">{note}</p>}
-    </div>
+    <table className="metric-table">
+      <thead><tr><th>Metric</th><th>Result</th><th>How it is calculated</th></tr></thead>
+      <tbody>
+        {(retrievalOnly ? retrieval : [...answers, ...retrieval]).map(([key, label, formula, denominator]) => {
+          const m = metric(report, key);
+          if (!m) return null;
+          return (
+            <tr key={key}>
+              <th scope="row">{label}</th>
+              <td className="metric-result">
+                <strong>{m.value == null ? "N/A" : key === "MRR@10" ? mrr(m.value) : pct(m.value)}</strong>
+                {m.value != null && denominator > 0 && <span className="mono">{Math.round(m.value * denominator)} / {denominator}</span>}
+              </td>
+              <td>{formula}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 
@@ -375,7 +411,7 @@ function Ablations({ reports }) {
               </span>
               <span className="mono">{pct(m.value)}</span>
             </span>
-            <span role="cell" className="num mono">{pct(r.metrics["MRR@10"]?.value)}</span>
+            <span role="cell" className="num mono">{mrr(r.metrics["MRR@10"]?.value)}</span>
             <span role="cell" className="num mono">{f.parse_loss || 0}</span>
             <span role="cell" className="num mono">{(f.retrieval_miss || 0) + (f.ranking_miss || 0) + (f.cutoff_drop || 0) + (f.chunk_split || 0)}</span>
           </div>
@@ -404,7 +440,7 @@ const VARIANT_NOTES = {
 
 function Variants({ reports }) {
   const rows = Object.keys(VARIANT_NOTES)
-    .map((label) => reports.find((r) => r.label === label && r.mode === "end-to-end" && r.subset === "core"))
+    .map((label) => reports.find((r) => r.label === label && r.mode === "end-to-end" && r.subset === "core" && !r.scoring))
     .filter(Boolean);
   if (rows.length < 2) return null;
   const cols = [
@@ -538,8 +574,8 @@ export default function Evals() {
   }, []);
 
   const head = useMemo(() => (reports ? pickHeadline(reports) : {}), [reports]);
-  const focus = reports?.find((r) => r.name === selected) || head.v2E2E || head.v2Ret;
-  const golden = head.v2Ret || head.v2E2E;
+  const focus = reports?.find((r) => r.name === selected) || head.latestE2E || head.v2Ret || head.v2E2E;
+  const golden = head.v2Ret || head.latestE2E || head.v2E2E;
 
   return (
     <div className="app">
@@ -568,7 +604,7 @@ export default function Evals() {
                     <span className="doc-name">{r.label}</span>
                     <span className="doc-meta mono">
                       {r.golden} · {r.subset === "core" ? "core " : String(r.subset).startsWith("holdout") ? "held-out " : ""}
-                      {r.n_questions} q · {r.mode === "end-to-end" ? r.models?.llm || "LLM" : "retrieval only"}
+                      {r.n_questions} q · {r.mode === "end-to-end" ? r.models?.llm || "LLM" : "retrieval only"}{r.incomplete ? " · partial" : ""}
                     </span>
                   </button>
                 </li>
@@ -605,54 +641,50 @@ export default function Evals() {
                   <h3 className="ev-lede">Does the answer come from the document, and does SeekAI know when it doesn’t?</h3>
                   <p className="ev-intro">
                     A hand-checked golden set of {golden?.n_questions} questions over a scanned statute (the RERA Act, 2016)
-                    and a born-digital sale agreement. Every expected answer carries a quote that was machine-checked against
-                    the PDF, so each failure can be traced to the stage that lost it. Intervals are 95% bootstrap.
+                    and a born-digital sale agreement. Answerable questions carry evidence quotes that were machine-checked against
+                    the PDFs, allowing retrieval failures to be traced to individual stages. Chart intervals are 95% bootstrap.
                   </p>
-                  <div className="tiles">
-                    <Tile
-                      title="Evidence reached the model"
-                      v2={metric(head.v2Ret, "evidence_recall@context (what the LLM saw)")}
-                      legacy={metric(head.legacyRet, "evidence_recall@context (what the LLM saw)")}
-                      note={`retrieval, ${head.v2Ret?.n_answerable ?? "–"} answerable questions`}
-                    />
-                    <Tile
-                      title="Correct answers"
-                      v2={metric(head.v2E2E, "answer_accuracy (answerable)")}
-                      legacy={metric(head.legacyE2E, "answer_accuracy (answerable)")}
-                      note={`end to end, ${head.v2E2E?.n_answerable ?? "–"} answerable core questions`}
-                    />
-                    <Tile
-                      title="Right when it answered"
-                      v2={metric(head.v2E2E, "selective_accuracy (right | answered)")}
-                      legacy={metric(head.legacyE2E, "selective_accuracy (right | answered)")}
-                      note="the precision a reader experiences"
-                    />
-                    <Tile
-                      title="Declined or corrected the trap"
-                      v2={metric(head.v2E2E, "abstention_recall (refused or corrected | should refuse)")}
-                      legacy={metric(head.legacyE2E, "abstention_recall (refused or corrected | should refuse)")}
-                      note={`${head.v2E2E?.n_unanswerable ?? "–"} off-topic, near-miss and false-premise questions`}
-                    />
-                  </div>
+                  <p className="ev-intro">Each section identifies its dataset, model and scoring method. Scores from different question samples or graders need a matched run for a fair comparison.</p>
                 </section>
+
+                {head.v2Ret && (
+                  <section className="ev-section">
+                    <h3>Current retrieval evaluation</h3>
+                    <p className="ev-intro">
+                      {head.v2Ret.n_questions} questions evaluated · {head.v2Ret.n_answerable} answerable · {head.v2Ret.n_unanswerable} should refuse or correct. Retrieval only, with no LLM generation or answer grading. Run {head.v2Ret.timestamp}.
+                    </p>
+                    <MetricTable report={head.v2Ret} retrievalOnly />
+                    <p className="chart-note">Recall measures whether the evidence was found. MRR rewards evidence found near the top of the ranked candidates and ranges from 0 to 1.</p>
+                  </section>
+                )}
+
+                {head.latestE2E && (
+                  <section className="ev-section">
+                    <h3>Latest end-to-end evaluation{head.latestE2E.incomplete ? " (partial)" : ""}</h3>
+                    <p className="ev-intro">
+                      {head.latestE2E.n_questions} of {golden?.n_questions} questions evaluated · {head.latestE2E.n_answerable} answerable · {head.latestE2E.n_unanswerable} should refuse or correct.
+                      Generation with {head.latestE2E.models?.llm}. {scoringLabel(head.latestE2E)}. Run {head.latestE2E.timestamp}.
+                    </p>
+                    {head.latestE2E.incomplete && <p className="ev-intro" role="status">The saved run stopped early. The results below describe completed questions only. {head.latestE2E.n_unanswerable === 0 && "Abstention recall is unavailable because no unanswerable or false-premise questions have been evaluated yet."}</p>}
+                    <MetricTable report={head.latestE2E} />
+                  </section>
+                )}
 
                 {(head.v2E2E || head.legacyE2E) && (
                   <section className="ev-section">
-                    <h3>Legacy against v2, end to end</h3>
+                    <h3>Historical core comparison</h3>
                     <p className="ev-intro">
-                      {(head.v2E2E || head.legacyE2E)?.n_questions} core questions, same model for both ({head.v2E2E?.models?.llm || head.legacyE2E?.models?.llm}).
+                      {(head.v2E2E || head.legacyE2E)?.n_questions} core questions on {head.v2E2E?.models?.llm || head.legacyE2E?.models?.llm}. {scoringLabel(head.v2E2E || head.legacyE2E)}.
                     </p>
                     <Dumbbell legacy={head.legacyE2E} v2={head.v2E2E} />
                   </section>
                 )}
 
                 <section className="ev-section">
-                  <h3>What the checks change</h3>
+                  <h3>Historical verification ablations</h3>
                   <p className="ev-intro">
-                    The same model outputs, replayed from cache with checks switched off. The deterministic checks
-                    change no outcome here: these models didn’t invent quotes or figures, so the checks guarantee a floor
-                    rather than catch errors. The critic caught the false-premise trap, a real clause used for the wrong
-                    situation, and wrongly removed one correct answer. The confidence threshold changed nothing.
+                    Historical runs graded with term and number checks replayed the same model outputs with checks disabled.
+                    The critic caught two unsupported claims and removed one correct answer in those experiments.
                   </p>
                   <Variants reports={reports} />
                 </section>
@@ -663,14 +695,14 @@ export default function Evals() {
                   const crit = smp.v2?.pipeline?.critic && smp.v2.pipeline.critic !== "off";
                   return (
                     <section className="ev-section" key={smp.subset}>
-                      <h3>Held-out check {head.samples.length > 1 ? i + 1 : ""}</h3>
+                      <h3>Historical held-out check {head.samples.length > 1 ? i + 1 : ""}</h3>
                       <p className="ev-intro">
-                        {any.n_questions} questions sampled by category from questions never inspected while building v2
-                        {i > 0 ? " (and not in any earlier sample)" : ""}, both pipelines on {any.models?.llm}
-                        {crit ? ", v2 with the critic" : ""}.
+                        {any.n_questions} questions sampled by category from the non-core question set
+                        {i > 0 ? " (and not in any earlier sample)" : ""}, on {any.models?.llm}
+                        {crit ? ", v2 with the critic" : ""}. {scoringLabel(any)}.
                       </p>
                       <Dumbbell legacy={smp.legacy} v2={smp.v2} />
-                      {(
+                      {!any.scoring && (
                         <p className="chart-note">
                           {i === 0
                             ? "Run before the critic and the last verifier fixes. The intervals overlap: v2 is ahead on correct answers but not clearly better, and three of its misses were the verifier rejecting correct claims on the scanned Act."
@@ -692,7 +724,7 @@ export default function Evals() {
                 })}
 
                 <section className="ev-section">
-                  <h3>Answer less, be wrong less</h3>
+                  <h3>Historical risk and coverage</h3>
                   <p className="ev-intro">
                     v2 scores every answer from how many of its claims were verified and how strong the retrieval was.
                     Answering only above a threshold trades coverage for accuracy. A refit is saved only if it beats the
@@ -703,8 +735,8 @@ export default function Evals() {
                 </section>
 
                 <section className="ev-section">
-                  <h3>What each part buys</h3>
-                  <p className="ev-intro">Each row switches off one v2 feature, or stresses the pipeline with noise or reworded questions.</p>
+                  <h3>Historical retrieval ablations</h3>
+                  <p className="ev-intro">Each row switches off a v2 feature, changes the retrieval configuration, or stresses the pipeline with noise or reworded questions. The v2 row is the original ablation baseline ({pct(metric(reports.find((r) => r.label === "v2-retrieval" && r.subset === "all"), "evidence_recall@context (what the LLM saw)")?.value)} context recall). The current retrieval rerun is reported above.</p>
                   <Ablations reports={reports} />
                 </section>
 
@@ -712,7 +744,8 @@ export default function Evals() {
                   <h3>
                     Inside <span className="mono">{focus?.label}</span>
                   </h3>
-                  <p className="ev-intro">Pick another report in the rail to inspect it.</p>
+                  <p className="ev-intro">{focus?.mode === "end-to-end" ? scoringLabel(focus) : "Retrieval-only evaluation"}. Pick another report in the rail to inspect it.</p>
+                  {focus?.incomplete && <p className="chart-note" role="status">Partial run, {focus.n_questions} questions completed. {focus.incomplete}</p>}
                   <Detail rep={focus} />
                 </section>
               </>

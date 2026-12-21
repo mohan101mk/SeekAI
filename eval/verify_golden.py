@@ -12,6 +12,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from seekai.matching import contains  # noqa: E402
@@ -21,6 +22,8 @@ VALID = {"fact", "numeric", "table", "multi_hop", "follow_up",
 
 
 def page_texts(path: str) -> list:
+    if not path.lower().endswith(".pdf"):
+        return [Path(path).read_text(encoding="utf-8")]
     import pdfplumber
 
     with pdfplumber.open(path) as pdf:
@@ -53,6 +56,8 @@ def main() -> int:
         answerable = not c.get("should_refuse", c["category"] in {"unanswerable_offtopic", "unanswerable_near_miss", "false_premise"})
         if answerable and not c.get("evidence"):
             problems.append(f"{c['id']}: answerable but has no evidence")
+        if c["category"] == "false_premise" and (not c.get("answer") or not c.get("evidence")):
+            problems.append(f"{c['id']}: false-premise correction requires a reference answer and evidence")
         if answerable and not (c.get("numbers") or c.get("must_include")):
             warnings.append(f"{c['id']}: no deterministic answer check (numbers / must_include)")
         for ev in c.get("evidence", []):

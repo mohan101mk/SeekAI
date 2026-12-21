@@ -21,9 +21,13 @@ Query:    (optional) condense follow-up with chat history -> embed query
 """
 
 import logging
+import json
 import os
+import threading
 import time
-from dataclasses import dataclass, field
+import uuid
+import zipfile
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from typing import Iterator, Optional, Union
 
@@ -47,6 +51,7 @@ from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.llms.groq import Groq
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient, models
+from seekai.config import MAX_DOCUMENT_CHARS, MAX_DOCUMENT_PAGES
 
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
@@ -63,8 +68,17 @@ TOP_K = 3
 # bge cosine scores for unrelated text usually sit below ~0.4; anything under
 # the cut-off is treated as "not in the document" instead of being sent to the LLM.
 SIMILARITY_CUTOFF = float(os.getenv("SIMILARITY_CUTOFF", "0.4"))
+if not -1 <= SIMILARITY_CUTOFF <= 1:
+    raise ValueError("SIMILARITY_CUTOFF must be between -1 and 1.")
 HISTORY_TURNS = 3  # how many previous Q/A pairs are used to rewrite follow-ups
 MAX_FILE_MB = 20
+MAX_SESSION_FILES = 20
+MAX_SESSION_BYTES = 100 * 1024 * 1024
+MAX_SESSION_CHUNKS = 2500
+RETENTION_HOURS = 24
+STORAGE_LOCK = threading.RLock()
+INGEST_LOCK = threading.Lock()
+SESSION_LOCKS = [threading.Lock() for _ in range(64)]
 SUPPORTED_EXTENSIONS = (".pdf", ".txt", ".docx", ".csv", ".md", ".html", ".json", ".pptx")
 
 NOT_FOUND = "I cannot find the answer in your document."
@@ -108,6 +122,17 @@ Settings.llm = Groq(model=LLM_MODEL, api_key=os.getenv("groq"))
 Settings.node_parser = SentenceSplitter(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP)
 
 
+class StorageUnavailable(RuntimeError):
+    """The configured vector store cannot be accessed."""
+
+
+def storage_mode() -> str:
+    mode = os.getenv("QDRANT_MODE", "cloud" if os.getenv("qdrant_endpoint") else "local").strip().lower()
+    if mode not in {"local", "cloud"}:
+        raise StorageUnavailable("QDRANT_MODE must be local or cloud.")
+    return mode
+
+
 @lru_cache(maxsize=1)
 def get_client() -> QdrantClient:
     """
@@ -117,45 +142,59 @@ def get_client() -> QdrantClient:
     development and demos. Otherwise the Qdrant Cloud cluster from .env is used.
     """
     path = os.getenv("QDRANT_LOCAL_PATH", os.path.join(os.path.dirname(os.path.abspath(__file__)), "qdrant_data"))
-    if os.getenv("QDRANT_MODE", "cloud").lower() == "local" or not os.getenv("qdrant_endpoint"):
+    if storage_mode() == "local":
         return _open_local(path)
-    client = QdrantClient(url=os.getenv("qdrant_endpoint"), api_key=os.getenv("qdrant_api"), timeout=30)
+    endpoint = os.getenv("qdrant_endpoint")
+    if not endpoint:
+        raise StorageUnavailable("QDRANT_MODE=cloud requires qdrant_endpoint.")
+    client = None
     try:
-        client.get_collections()  # fail fast if the cluster is gone or unreachable
+        client = QdrantClient(url=endpoint, api_key=os.getenv("qdrant_api"), timeout=30)
+        client.get_collections()
         return client
-    except Exception as exc:  # deleted/suspended cluster, bad key, network
-        log.warning("Qdrant Cloud unreachable (%s); falling back to local Qdrant at %s", type(exc).__name__, path)
-        client.close()
-        return _open_local(path)
+    except Exception as exc:
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                log.warning("Could not close the failed remote Qdrant client")
+        log.warning("Configured remote Qdrant unavailable (%s)", type(exc).__name__)
+        raise StorageUnavailable("The configured remote Qdrant is unavailable. Check its endpoint and credentials.") from exc
 
 
 def _open_local(path: str) -> QdrantClient:
     """
     Open embedded Qdrant once per process.
 
-    Embedded Qdrant locks its folder, and Streamlit re-imports this module when the
-    code changes (e.g. a redeploy), which would otherwise open a second client on the
-    same folder and fail. The registry lives on the qdrant_client module, which is not
-    re-imported, so a reloaded backend reuses the live client.
+    Embedded Qdrant locks its folder. The registry lives on the qdrant_client module
+    so a backend reload reuses the existing client instead of opening a second one.
     """
     import qdrant_client as _qc
 
+    path = os.path.realpath(path)
     registry = _qc.__dict__.setdefault("_seekai_local_clients", {})
     if path in registry:
         return registry[path]
     try:
         client = QdrantClient(path=path)
         log.info("Using local Qdrant at %s", path)
-    except RuntimeError as exc:
-        if "already accessed" not in str(exc):
-            raise
-        # Locked by a client this process can no longer reach (opened before the registry
-        # existed). Start a fresh folder rather than fail every request.
-        alt = f"{path}-{os.getpid()}-{int(time.time())}"
-        log.warning("Qdrant folder %s is locked; using %s instead", path, alt)
-        client = QdrantClient(path=alt)
+    except Exception as exc:
+        log.warning("Configured local Qdrant unavailable (%s)", type(exc).__name__)
+        raise StorageUnavailable("The configured local Qdrant is unavailable. Check its directory and ensure only one process uses it.") from exc
     registry[path] = client
     return client
+
+
+def check_storage() -> str:
+    """Test the selected store, including after an established connection fails."""
+    try:
+        with STORAGE_LOCK:
+            get_client().get_collections()
+    except StorageUnavailable:
+        raise
+    except Exception as exc:
+        raise StorageUnavailable("The configured Qdrant is unavailable.") from exc
+    return storage_mode()
 
 
 @lru_cache(maxsize=1)
@@ -164,13 +203,37 @@ def get_index() -> VectorStoreIndex:
     return VectorStoreIndex.from_vector_store(vector_store=vector_store)
 
 
+def close_storage() -> None:
+    """Release the configured client and index when the owning server shuts down."""
+    import qdrant_client as _qc
+
+    global _payload_indexes_ready
+    with STORAGE_LOCK:
+        if get_client.cache_info().currsize:
+            client = get_client()
+            try:
+                client.close()
+            finally:
+                registry = _qc.__dict__.get("_seekai_local_clients", {})
+                for path in [p for p, registered in registry.items() if registered is client]:
+                    registry.pop(path)
+                get_client.cache_clear()
+        get_index.cache_clear()
+        _payload_indexes_ready = False
+
+
 # Kept for backwards compatibility with older imports.
 def initialize_backend() -> QdrantClient:
     return get_client()
 
 
 def _collection_exists() -> bool:
-    return get_client().collection_exists(COLLECTION)
+    try:
+        return get_client().collection_exists(COLLECTION)
+    except StorageUnavailable:
+        raise
+    except Exception as exc:
+        raise StorageUnavailable("The configured Qdrant is unavailable.") from exc
 
 
 _payload_indexes_ready = False
@@ -193,10 +256,22 @@ def _ensure_payload_indexes() -> None:
     _payload_indexes_ready = True
 
 
-def _group_filter(group_id: str) -> models.Filter:
-    return models.Filter(
-        must=[models.FieldCondition(key="group_id", match=models.MatchValue(value=group_id))]
-    )
+def retention_cutoff(max_age_hours: int = RETENTION_HOURS) -> int:
+    return int(time.time()) - max_age_hours * 3600
+
+
+def _group_filter(group_id: str, *, include_expired: bool = False) -> models.Filter:
+    conditions = [models.FieldCondition(key="group_id", match=models.MatchValue(value=group_id))]
+    if not include_expired:
+        conditions.append(models.FieldCondition(key="uploaded_at", range=models.Range(gte=retention_cutoff())))
+    return models.Filter(must=conditions)
+
+
+def active_metadata_filters(group_id: str) -> MetadataFilters:
+    return MetadataFilters(filters=[
+        MetadataFilter(key="group_id", value=group_id, operator=FilterOperator.EQ),
+        MetadataFilter(key="uploaded_at", value=retention_cutoff(), operator=FilterOperator.GTE),
+    ])
 
 
 # --- Ingestion ---------------------------------------------------------------
@@ -210,7 +285,9 @@ def get_pipeline():
     from seekai.pipeline import Pipeline
 
     name = os.getenv("SEEKAI_PIPELINE", "v2").lower()
-    return Pipeline(PRESETS.get(name, PRESETS["v2"]))
+    if name not in PRESETS:
+        raise ValueError(f"Unknown SEEKAI_PIPELINE {name!r}. Choose v2 or legacy.")
+    return Pipeline(replace(PRESETS[name], similarity_cutoff=SIMILARITY_CUTOFF))
 
 
 def _is_legacy() -> bool:
@@ -224,7 +301,69 @@ def _check_upload(file_path: str, file_name: str) -> float:
     size_mb = os.path.getsize(file_path) / (1024 * 1024)
     if size_mb > MAX_FILE_MB:
         raise ValueError(f"File is {size_mb:.1f} MB; the limit is {MAX_FILE_MB} MB.")
+    if ext in {".docx", ".pptx"}:
+        try:
+            with zipfile.ZipFile(file_path) as archive:
+                entries = archive.infolist()
+                if len(entries) > 10_000 or sum(entry.file_size for entry in entries) > MAX_SESSION_BYTES:
+                    raise ValueError("The expanded Office document is too large.")
+        except zipfile.BadZipFile as exc:
+            raise ValueError("Invalid Office document.") from exc
     return size_mb
+
+
+def upload_metadata(group_id: str, file_name: str, file_path: str) -> dict:
+    return {"group_id": group_id, "file_name": file_name, "uploaded_at": int(time.time()),
+            "upload_id": uuid.uuid4().hex, "size_bytes": os.path.getsize(file_path)}
+
+
+def document_identity(metadata: dict, group_id: str) -> str:
+    """Return the upload identity, with a stable fallback for pre-ID records."""
+    if metadata.get("upload_id"):
+        return str(metadata["upload_id"])
+    key = json.dumps([group_id, metadata.get("file_name"), metadata.get("uploaded_at")])
+    return "legacy-" + uuid.uuid5(uuid.NAMESPACE_URL, key).hex
+
+
+def validate_upload_budget(group_id: str, nodes: list, size_bytes: int) -> None:
+    """Called under STORAGE_LOCK immediately before insertion, including legacy uploads."""
+    if not nodes:
+        raise ValueError("No indexable document content found.")
+    files, chunk_count, offset = {}, 0, None
+    if _collection_exists():
+        while True:
+            points, offset = get_client().scroll(
+                COLLECTION, scroll_filter=_group_filter(group_id), limit=256, offset=offset,
+                with_payload=["upload_id", "file_name", "uploaded_at", "size_bytes"], with_vectors=False)
+            chunk_count += len(points)
+            for point in points:
+                p = point.payload or {}
+                key = document_identity(p, group_id)
+                files[key] = p.get("size_bytes", 0)
+            if offset is None:
+                break
+    if (len(files) >= MAX_SESSION_FILES or sum(files.values()) + size_bytes > MAX_SESSION_BYTES
+            or chunk_count + len(nodes) > MAX_SESSION_CHUNKS):
+        raise ValueError("Session document limit exceeded (20 files, 100 MB or 2,500 chunks). Clear documents and retry.")
+
+
+def insert_upload_nodes(nodes: list, metadata: dict) -> None:
+    with STORAGE_LOCK:
+        validate_upload_budget(metadata["group_id"], nodes, metadata["size_bytes"])
+        try:
+            get_index().insert_nodes(nodes)
+            _ensure_payload_indexes()
+        except Exception:
+            # An embedding/upsert failure can leave part of an upload committed.
+            try:
+                if _collection_exists():
+                    get_client().delete(COLLECTION, points_selector=models.FilterSelector(filter=models.Filter(must=[
+                        models.FieldCondition(key="group_id", match=models.MatchValue(value=metadata["group_id"])),
+                        models.FieldCondition(key="upload_id", match=models.MatchValue(value=metadata["upload_id"])),
+                    ])))
+            except Exception:
+                log.exception("Could not roll back failed upload")
+            raise
 
 
 def upsert_documents(file_path: str, group_id: str, file_name: Optional[str] = None) -> dict:
@@ -236,8 +375,8 @@ def upsert_documents(file_path: str, group_id: str, file_name: Optional[str] = N
     temp path, which must not leak into citations).
     """
     file_name = file_name or os.path.basename(file_path)
-    _check_upload(file_path, file_name)
-    return get_pipeline().ingest(file_path, group_id, file_name)
+    with SESSION_LOCKS[hash(group_id) % len(SESSION_LOCKS)], INGEST_LOCK:
+        return get_pipeline().ingest(file_path, group_id, file_name)
 
 
 def _legacy_upsert(file_path: str, group_id: str, file_name: str) -> dict:
@@ -250,12 +389,13 @@ def _legacy_upsert(file_path: str, group_id: str, file_name: str) -> dict:
         raise ValueError(
             "No extractable text found. If this is a scanned PDF/image, it needs OCR first."
         )
+    if len(documents) > MAX_DOCUMENT_PAGES or sum(len(d.text) for d in documents) > MAX_DOCUMENT_CHARS:
+        raise ValueError("Document contains too many pages or too much extracted text.")
 
-    uploaded_at = int(time.time())
+    metadata = upload_metadata(group_id, file_name, file_path)
+    metadata["document_pages"] = len(documents)
     for doc in documents:
-        doc.metadata["group_id"] = group_id
-        doc.metadata["file_name"] = file_name
-        doc.metadata["uploaded_at"] = uploaded_at
+        doc.metadata.update(metadata)
         hidden = [k for k in doc.metadata if k not in VISIBLE_METADATA]
         doc.excluded_embed_metadata_keys = hidden
         doc.excluded_llm_metadata_keys = hidden
@@ -263,12 +403,14 @@ def _legacy_upsert(file_path: str, group_id: str, file_name: str) -> dict:
 
     nodes = Settings.node_parser.get_nodes_from_documents(documents)
     t1 = time.perf_counter()
-    get_index().insert_nodes(nodes)  # embeds + upserts in batches
+    insert_upload_nodes(nodes, metadata)
     embed_s = time.perf_counter() - t1
-    _ensure_payload_indexes()
 
     stats = {
         "file_name": file_name,
+        "document_id": metadata["upload_id"],
+        "size_bytes": metadata["size_bytes"],
+        "uploaded_at": metadata["uploaded_at"],
         "pages": len(documents),
         "chunks": len(nodes),
         "size_mb": round(size_mb, 2),
@@ -287,6 +429,7 @@ class Source:
     page: Optional[str]
     score: float
     text: str
+    document_id: Optional[str] = None
 
 
 @dataclass
@@ -304,9 +447,10 @@ class QueryResult:
 
 
 def has_documents(group_id: str) -> bool:
-    if not _collection_exists():
-        return False
-    return get_client().count(COLLECTION, count_filter=_group_filter(group_id), exact=True).count > 0
+    with STORAGE_LOCK:
+        if not _collection_exists():
+            return False
+        return get_client().count(COLLECTION, count_filter=_group_filter(group_id), exact=True).count > 0
 
 
 def condense_question(question: str, history: Optional[list]) -> str:
@@ -338,7 +482,7 @@ def answer_question(
     t_start = time.perf_counter()
 
     if not has_documents(group_id):
-        return QueryResult(answer=NO_DOCUMENTS, timings_ms=timings)
+        return QueryResult(answer=NO_DOCUMENTS, timings_ms=timings, refusal_reason="no_documents")
 
     t = time.perf_counter()
     standalone = condense_question(question, history)
@@ -347,13 +491,9 @@ def answer_question(
 
     # Retrieval (query embedding + filtered vector search)
     t = time.perf_counter()
-    retriever = get_index().as_retriever(
-        filters=MetadataFilters(
-            filters=[MetadataFilter(key="group_id", value=group_id, operator=FilterOperator.EQ)]
-        ),
-        similarity_top_k=TOP_K,
-    )
-    nodes = retriever.retrieve(standalone)
+    with STORAGE_LOCK:
+        retriever = get_index().as_retriever(filters=active_metadata_filters(group_id), similarity_top_k=TOP_K)
+        nodes = retriever.retrieve(standalone)
     timings["retrieval"] = round((time.perf_counter() - t) * 1000)
 
     nodes = SimilarityPostprocessor(similarity_cutoff=SIMILARITY_CUTOFF).postprocess_nodes(nodes)
@@ -363,13 +503,14 @@ def answer_question(
             page=n.node.metadata.get("page_label"),
             score=round(float(n.score or 0.0), 3),
             text=n.node.get_content(),
+            document_id=document_identity(n.node.metadata, group_id),
         )
         for n in nodes
     ]
 
     if not nodes:
         timings["total"] = round((time.perf_counter() - t_start) * 1000)
-        return QueryResult(NOT_FOUND, [], timings, standalone)
+        return QueryResult(NOT_FOUND, [], timings, standalone, refusal_reason="cutoff")
 
     # Generation - reuse the nodes we already retrieved (no second search).
     synthesizer = get_response_synthesizer(text_qa_template=QA_PROMPT, streaming=stream)
@@ -418,44 +559,89 @@ def query_documents(prompt: str, group_id: str) -> str:
 
 
 # --- Housekeeping ------------------------------------------------------------
+def list_session_documents(group_id: str) -> list[dict]:
+    """Authoritative inventory, including uploads that share the same display name."""
+    with STORAGE_LOCK:
+        if not _collection_exists():
+            return []
+        documents, page_labels, offset = {}, {}, None
+        while True:
+            points, offset = get_client().scroll(
+                COLLECTION,
+                scroll_filter=_group_filter(group_id),
+                with_payload=["file_name", "upload_id", "uploaded_at", "size_bytes", "document_pages",
+                              "page_label", "page_end"],
+                with_vectors=False,
+                limit=256,
+                offset=offset,
+            )
+            for point in points:
+                metadata = point.payload or {}
+                if not metadata.get("file_name"):
+                    continue
+                identity = document_identity(metadata, group_id)
+                document = documents.setdefault(identity, {
+                    "document_id": identity, "file_name": metadata["file_name"],
+                    "uploaded_at": metadata.get("uploaded_at"), "size_bytes": metadata.get("size_bytes"),
+                    "pages": metadata.get("document_pages"), "chunks": 0,
+                })
+                document["chunks"] += 1
+                if metadata.get("page_label") is not None:
+                    labels = page_labels.setdefault(identity, set())
+                    start, end = metadata["page_label"], metadata.get("page_end")
+                    if str(start).isdigit() and isinstance(end, int) and 0 <= end - int(start) <= MAX_DOCUMENT_PAGES:
+                        labels.update(str(i) for i in range(int(start), end + 1))
+                    else:
+                        labels.add(str(start))
+            if offset is None:
+                for identity, document in documents.items():
+                    if document["pages"] is None:
+                        document["pages"] = len(page_labels.get(identity, ())) or None
+                return sorted(documents.values(), key=lambda d: (d["uploaded_at"] or 0, d["document_id"]))
+
+
 def list_session_files(group_id: str) -> list:
-    if not _collection_exists():
-        return []
-    names, offset = set(), None
-    while True:
-        points, offset = get_client().scroll(
-            COLLECTION,
-            scroll_filter=_group_filter(group_id),
-            with_payload=["file_name"],
-            limit=256,
-            offset=offset,
-        )
-        names.update(p.payload.get("file_name") for p in points if p.payload)
-        if offset is None:
-            return sorted(n for n in names if n)
+    return sorted({d["file_name"] for d in list_session_documents(group_id)})
 
 
 def delete_session_documents(group_id: str) -> None:
     """Right to be forgotten: remove every chunk belonging to this session now."""
-    if _collection_exists():
-        get_client().delete(COLLECTION, points_selector=models.FilterSelector(filter=_group_filter(group_id)))
-        log.info("Deleted all chunks for session %s", group_id[:8])
+    with SESSION_LOCKS[hash(group_id) % len(SESSION_LOCKS)], STORAGE_LOCK:
+        if _collection_exists():
+            get_client().delete(COLLECTION, points_selector=models.FilterSelector(
+                filter=_group_filter(group_id, include_expired=True)))
+            log.info("Deleted all chunks for session %s", group_id[:8])
 
 
-def run_janitor(max_age_hours: int = 24) -> None:
+def run_janitor(max_age_hours: int = RETENTION_HOURS) -> None:
     """Deletes all document chunks older than max_age_hours (data retention policy)."""
-    if not _collection_exists():
-        return
-    cutoff_time = int(time.time()) - (max_age_hours * 3600)
     try:
-        get_client().delete(
-            COLLECTION,
-            points_selector=models.FilterSelector(
-                filter=models.Filter(
-                    must=[models.FieldCondition(key="uploaded_at", range=models.Range(lt=cutoff_time))]
+        with STORAGE_LOCK:
+            if not _collection_exists():
+                return
+            cutoff_time = retention_cutoff(max_age_hours)
+            get_client().delete(
+                COLLECTION,
+                points_selector=models.FilterSelector(
+                    filter=models.Filter(
+                        must=[models.FieldCondition(key="uploaded_at", range=models.Range(lt=cutoff_time))]
+                    )
                 )
-            ),
-        )
-        log.info("Janitor removed chunks uploaded before %s", cutoff_time)
+            )
+            log.info("Janitor removed chunks uploaded before %s", cutoff_time)
     except Exception as e:
         log.warning("Janitor encountered an error: %s", e)
+
+
+def start_retention_worker(interval_seconds: float = 60) -> tuple[threading.Event, threading.Thread]:
+    """Run retention cleanup for the lifetime of a server, including while it is idle."""
+    stopped = threading.Event()
+
+    def cleanup():
+        while not stopped.is_set():
+            run_janitor()
+            stopped.wait(interval_seconds)
+
+    thread = threading.Thread(target=cleanup, name="seekai-retention", daemon=True)
+    thread.start()
+    return stopped, thread

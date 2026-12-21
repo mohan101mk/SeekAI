@@ -3281,11 +3281,22 @@
    "id": "fp-001",
    "category": "false_premise",
    "question": "Why does the agreement let the promoter charge tax increases that arise after the scheduled completion date?",
-   "answer": "",
+   "answer": "It does not allow those tax increases to be charged to the allottee after the scheduled completion date, including any extension of registration.",
    "must_include": [
     "not be charged|shall not|cannot|not charged|not allowed|does not"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "if there is any increase in the taxes after the expiry of the scheduled date of completion of the project",
+     "page": 5
+    },
+    {
+     "doc": "bihar-agreement",
+     "page": 5,
+     "quote": "as per the Act, the same shall not be charged from the allottee"
+    }
+   ],
    "core": true,
    "verified": false
   },
@@ -3293,11 +3304,23 @@
    "id": "fp-002",
    "category": "false_premise",
    "question": "Since the Act's defect liability period is ten years, how long does the promoter have to fix a reported defect?",
-   "answer": "",
+   "answer": "The defect liability period is five years from handing over possession. The promoter must rectify a reported defect without further charge within thirty days.",
    "must_include": [
-    "five|5"
+    "five|5",
+    "thirty|30"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "within a period of five years by the allottee from the date of handing over possession",
+     "page": 15
+    },
+    {
+     "doc": "rera-act-scan",
+     "page": 15,
+     "quote": "rectify such defects without further charge, within thirty days"
+    }
+   ],
    "core": true,
    "verified": false
   },
@@ -3305,11 +3328,17 @@
    "id": "fp-003",
    "category": "false_premise",
    "question": "Why does the Act let promoters take up to 25% of the price as an advance before signing an agreement?",
-   "answer": "",
+   "answer": "Before a written, registered agreement for sale, the Act limits the advance to ten per cent of the cost of the apartment, plot or building.",
    "must_include": [
     "ten|10"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "A promoter shall not accept a sum more than ten per cent of the cost of the",
+     "page": 14
+    }
+   ],
    "core": true,
    "verified": false
   },
@@ -3317,11 +3346,18 @@
    "id": "fp-004",
    "category": "false_premise",
    "question": "What penalty does the Act impose on allottees who fail to register their real estate project?",
-   "answer": "",
+   "answer": "The project registration obligation applies to the promoter. A promoter who contravenes section 3 can face a penalty of up to ten per cent of the estimated project cost.",
    "must_include": [
-    "promoter"
+    "promoter",
+    "ten|10"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "If any promoter contravenes the provisions of section 3, he shall be liable to a penalty which may extend up to ten per cent",
+     "page": 28
+    }
+   ],
    "core": false,
    "verified": false
   },
@@ -3329,11 +3365,22 @@
    "id": "fp-005",
    "category": "false_premise",
    "question": "How much interest does the allottee earn when cancelling without any fault of the promoter?",
-   "answer": "",
+   "answer": "The agreement does not provide interest for this cancellation. The promoter may forfeit the booking amount and must return the balance within 45 days.",
    "must_include": [
     "forfeit"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "the promoter herein is entitled to forfeit the booking amount paid for the allotment",
+     "page": 10
+    },
+    {
+     "doc": "bihar-agreement",
+     "page": 10,
+     "quote": "The balance amount of money paid by the allottee shall be returned by the promoter to the allottee within 45 days"
+    }
+   ],
    "core": false,
    "verified": false
   },
@@ -3341,11 +3388,17 @@
    "id": "fp-006",
    "category": "false_premise",
    "question": "Why must the association of allottees be formed within six months under the Act?",
-   "answer": "",
+   "answer": "Absent a local law, the period is three months from the majority of allottees having booked, rather than six months.",
    "must_include": [
     "three|3"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "shall be formed within a period of three months of the majority of allottees having booked",
+     "page": 13
+    }
+   ],
    "core": false,
    "verified": false
   },
@@ -3353,11 +3406,18 @@
    "id": "fp-007",
    "category": "false_premise",
    "question": "How many Judicial Members sit on each bench of the Central Advisory Council?",
-   "answer": "",
+   "answer": "The bench composition refers to the Appellate Tribunal, not the Central Advisory Council. Each tribunal bench includes at least one Judicial Member and one Administrative or Technical Member.",
    "must_include": [
-    "Appellate Tribunal"
+    "Appellate Tribunal",
+    "one|1"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "rera-act-scan",
+     "quote": "Every bench of the Appellate Tribunal shall consist of at least one Judicial Member",
+     "page": 23
+    }
+   ],
    "core": false,
    "verified": false
   },
@@ -3365,11 +3425,23 @@
    "id": "fp-008",
    "category": "false_premise",
    "question": "The payment plan asks for 25% of the balance at foundation; what is due at the first slab?",
-   "answer": "",
+   "answer": "The foundation instalment is 20% of the balance amount. The first slab instalment is 15% of the balance amount.",
    "must_include": [
-    "20"
+    "20|twenty",
+    "15|fifteen"
    ],
-   "evidence": [],
+   "evidence": [
+    {
+     "doc": "bihar-agreement",
+     "quote": "20% of the BALANCE AMOUNT - at the time of foundation",
+     "page": 22
+    },
+    {
+     "doc": "bihar-agreement",
+     "quote": "15% of the BALANCE AMOUNT - upon casting of first slab",
+     "page": 22
+    }
+   ],
    "core": false,
    "verified": false
   }

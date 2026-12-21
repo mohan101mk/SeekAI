@@ -18,7 +18,7 @@ parser become the section titles. Tables become their own chunks.
 
 import re
 from dataclasses import dataclass
-from typing import Optional
+from typing import Callable, Optional
 
 from .parsing import ParsedDoc
 
@@ -72,30 +72,80 @@ def _margin_title(page, top: float) -> str:
 
 
 def chunk_document(doc: ParsedDoc, max_tokens: int = 350, overlap_lines: int = 2,
-                   title: Optional[str] = None) -> list:
+                   title: Optional[str] = None, token_counter: Optional[Callable[[str], int]] = None) -> list:
+    if max_tokens < 8 or overlap_lines < 0:
+        raise ValueError("Chunk size must be at least 8 tokens and overlap must be nonnegative.")
     title = title or _doc_title(doc)
     chunks = []
     chapter, section, sub = "", "", ""
     last_section = 0
     buf, buf_pages = [], []
+    fresh = False
 
     def path() -> str:
         return " > ".join(x for x in (chapter, section, sub) if x)
 
+    def tokens(text: str) -> int:
+        estimate = max(int(len(text.split()) * 1.35), len(re.findall(r"\w+|[^\w\s]", text)), len(text) // 4)
+        return max(estimate, token_counter(text)) if token_counter else estimate
+
+    def prefix(text: str, budget: int) -> int:
+        """Find the largest fitting prefix, including unbroken text or unusually long words."""
+        lo, hi = 0, len(text)
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if tokens(text[:mid]) <= budget:
+                lo = mid
+            else:
+                hi = mid - 1
+        return max(1, lo)
+
+    def header_for(label: str) -> str:
+        inner = f"{title} | {label}" if label else title
+        header = f"[{inner}]"
+        if tokens(header) >= max_tokens // 2:
+            header = f"[{inner[:prefix(inner, max_tokens // 2 - 2)]}]"
+        return header
+
+    def header() -> str:
+        return header_for(path())
+
+    def split_line(text: str, heading: str):
+        while tokens(f"{heading}\n{text}") > max_tokens:
+            end = prefix(text, max_tokens - tokens(heading) - 1)
+            while end > 1 and tokens(f"{heading}\n{text[:end]}") > max_tokens:
+                end -= 1
+            boundary = text.rfind(" ", 0, end + 1)
+            if boundary > 0:
+                end = boundary
+            yield text[:end].strip()
+            text = text[end:].lstrip()
+        if text:
+            yield text
+
     def flush(keep_overlap: bool = False):
-        nonlocal buf, buf_pages
+        nonlocal buf, buf_pages, fresh
         body = "\n".join(buf).strip()
-        if len(re.sub(r"[\W_]", "", body)) >= 20:
-            header = f"[{title} | {path()}]" if path() else f"[{title}]"
-            chunks.append(Chunk(f"{header}\n{body}", buf_pages[0], buf_pages[-1], path()))
-        if keep_overlap:
+        if body and fresh:
+            chunks.append(Chunk(f"{header()}\n{body}", buf_pages[0], buf_pages[-1], path()))
+        if keep_overlap and overlap_lines:
             buf = buf[-overlap_lines:]
             buf_pages = buf_pages[-overlap_lines:]
         else:
             buf, buf_pages = [], []
+        fresh = False
 
-    def tokens() -> int:
-        return int(sum(len(l.split()) for l in buf) * 1.35)
+    def append_line(text: str, page: int):
+        nonlocal fresh
+        for part in split_line(text, header()):
+            if buf and tokens("\n".join([header(), *buf, part])) > max_tokens:
+                flush(keep_overlap=True)
+                while buf and tokens("\n".join([header(), *buf, part])) > max_tokens:
+                    buf.pop(0)
+                    buf_pages.pop(0)
+            buf.append(part)
+            buf_pages.append(page)
+            fresh = True
 
     pending_chapter = False
     for page in doc.pages:
@@ -107,10 +157,12 @@ def chunk_document(doc: ParsedDoc, max_tokens: int = 350, overlap_lines: int = 2
             if _CHAPTER.match(text) and len(text.split()) <= 4:
                 flush()
                 chapter, section, sub = _clean_title(text.upper().replace("CHAPTER", "Chapter ")), "", ""
+                append_line(text, page.number)
                 pending_chapter = True
                 continue
             if pending_chapter and _is_caps_heading(text):
                 chapter = _clean_title(f"{chapter} {text.title()}")
+                append_line(text, page.number)
                 pending_chapter = False
                 continue
             pending_chapter = False
@@ -140,22 +192,20 @@ def chunk_document(doc: ParsedDoc, max_tokens: int = 350, overlap_lines: int = 2
                     section, sub, last_section = label, "", n
                 else:
                     sub = label
-                if not _is_caps_heading(text):  # numbered sections start with body text: keep it
-                    buf.append(text)
-                    buf_pages.append(page.number)
+                append_line(text, page.number)
                 continue
 
             # join words hyphenated across a line break
-            if buf and buf[-1].endswith("-") and text[:1].islower():
-                buf[-1] = buf[-1][:-1] + text
+            if fresh and buf_pages[-1] == page.number and buf[-1].endswith("-") and text[:1].islower():
+                buf_pages.pop()
+                text = buf.pop()[:-1] + text
+                append_line(text, page.number)
             else:
-                buf.append(text)
-                buf_pages.append(page.number)
-            if tokens() >= max_tokens:
-                flush(keep_overlap=True)
+                append_line(text, page.number)
 
         for t in page.tables:
-            header = f"[{title} | {path()} | table on page {page.number}]"
-            chunks.append(Chunk(f"{header}\n{t.markdown()}", page.number, page.number, path(), "table"))
+            table_header = header_for(f"{path()} | table on page {page.number}")
+            for part in split_line(t.markdown(), table_header):
+                chunks.append(Chunk(f"{table_header}\n{part}", page.number, page.number, path(), "table"))
     flush()
     return chunks

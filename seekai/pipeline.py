@@ -47,6 +47,7 @@ class Hit:
     bm25: Optional[float] = None
     score: float = 0.0
     seq: Optional[int] = None     # position of the chunk within its document (section chunker)
+    document_id: Optional[str] = None
 
 
 @dataclass
@@ -128,12 +129,14 @@ Rules:
 
 def _parse_json(text: str) -> dict:
     try:
-        return json.loads(text)
+        data = json.loads(text)
+        return data if isinstance(data, dict) else {}
     except json.JSONDecodeError:
         m = re.search(r"\{.*\}", text or "", re.S)
         if m:
             try:
-                return json.loads(m.group(0))
+                data = json.loads(m.group(0))
+                return data if isinstance(data, dict) else {}
             except json.JSONDecodeError:
                 pass
     return {}
@@ -142,7 +145,7 @@ def _parse_json(text: str) -> dict:
 # --------------------------------------------------------------------------- calibration
 DEFAULT_CALIBRATION = {
     # logistic model over a few features; refit by `eval.py --calibrate` and saved to calibration.json
-    "weights": {"bias": -2.0, "verified_fraction": 2.5, "top_dense": 3.0, "n_verified": 0.4, "answerable": 0.5},
+    "weights": {"bias": -3.5, "verified_fraction": 3.0, "top_dense": 2.0, "n_verified": 0.0, "answerable": 0.5},
     "threshold": 0.5,
     "source": "hand-set prior (not yet fitted)",
 }
@@ -189,23 +192,27 @@ def add_ocr_noise(doc, rate: float, seed: int = 13) -> None:
 
 # --------------------------------------------------------------------------- pipeline
 class Pipeline:
-    def __init__(self, config: PipelineConfig, llm_model: Optional[str] = None):
+    def __init__(self, config: PipelineConfig, llm_model: Optional[str] = None, *, cache_documents: bool = False):
         import backend  # imported lazily: backend dispatches to this module
 
         self.cfg = config
         self.backend = backend
         self.llm_model = llm_model or backend.LLM_MODEL
-        self._bm25 = {}
-        self._next = {}  # group_id -> {(file, seq): chunk text}, for critic continuations
-        self._parsed = {}
+        self.cache_documents = cache_documents
+        # Only the isolated evaluation harness reuses document-derived data across queries.
+        self._bm25 = {} if cache_documents else None
+        self._next = {} if cache_documents else None
+        self._parsed = {} if cache_documents else None
 
     # ---------------------------------------------------------------- ingestion
     def _parse(self, path: str):
         key = (path, self.cfg.parser, self.cfg.ocr, self.cfg.noise)
-        if key not in self._parsed:
+        if self._parsed is None or key not in self._parsed:
             doc = parse_basic(path) if self.cfg.parser == "basic" else parse_file(path, ocr=self.cfg.ocr)
             if self.cfg.noise:
                 add_ocr_noise(doc, self.cfg.noise)
+            if self._parsed is None:
+                return doc
             self._parsed[key] = doc
         return self._parsed[key]
 
@@ -229,12 +236,18 @@ class Pipeline:
         if not any(p.text.strip() or p.tables for p in doc.pages):
             raise ValueError("No extractable text found. Scanned pages need OCR "
                              "(pip install -r requirements-ocr.txt).")
+        if len(doc.pages) > b.MAX_DOCUMENT_PAGES or len(doc.text) > b.MAX_DOCUMENT_CHARS:
+            raise ValueError("Document contains too many pages or too much extracted text.")
 
-        uploaded_at = int(time.time())
-        base = {"group_id": group_id, "file_name": file_name, "uploaded_at": uploaded_at}
+        base = b.upload_metadata(group_id, file_name, path)
+        base["document_pages"] = len(doc.pages)
         nodes = []
         if self.cfg.chunker == "section":
-            for seq, c in enumerate(chunk_document(doc, max_tokens=self.cfg.chunk_tokens)):
+            tokenizer = Settings.embed_model._model.tokenizer
+            def count_tokens(text):
+                return len(tokenizer.encode(text, add_special_tokens=False))
+            max_tokens = min(self.cfg.chunk_tokens, Settings.embed_model.max_length - tokenizer.num_special_tokens_to_add())
+            for seq, c in enumerate(chunk_document(doc, max_tokens=max_tokens, token_counter=count_tokens)):
                 meta = dict(base, page_label=str(c.page_start), page_end=c.page_end, section=c.section, kind=c.kind,
                             seq=seq)
                 nodes.append(TextNode(text=c.text, metadata=meta))
@@ -248,12 +261,14 @@ class Pipeline:
             n.excluded_embed_metadata_keys = hidden
             n.excluded_llm_metadata_keys = hidden
         t1 = time.perf_counter()
-        b.get_index().insert_nodes(nodes)
-        b._ensure_payload_indexes()
-        self._bm25.pop(group_id, None)
-        self._next.pop(group_id, None)
+        b.insert_upload_nodes(nodes, base)
+        if self._bm25 is not None:
+            self._bm25.pop(group_id, None)
+        if self._next is not None:
+            self._next.pop(group_id, None)
         stats = {
-            "file_name": file_name, "pages": len(doc.pages), "chunks": len(nodes),
+            "file_name": file_name, "document_id": base["upload_id"], "size_bytes": base["size_bytes"],
+            "uploaded_at": base["uploaded_at"], "pages": len(doc.pages), "chunks": len(nodes),
             "size_mb": round(os.path.getsize(path) / 1048576, 2), "parse_s": round(parse_s, 2),
             "embed_upsert_s": round(time.perf_counter() - t1, 2), "total_s": round(time.perf_counter() - t0, 2),
             "ocr_pages": doc.ocr_pages, "tables": sum(len(p.tables) for p in doc.pages),
@@ -261,13 +276,14 @@ class Pipeline:
         log.info("Ingested %s", stats)
         return stats
 
-    def _continuation(self, hit: "Hit", group_id: str, limit: int = 600) -> str:
+    def _continuation(self, hit: "Hit", group_id: str, limit: int = 600, neighbours: Optional[dict] = None) -> str:
         """If `hit` ends mid-sentence, the start of the next chunk of the same document up to the
         sentence end (skipping the lines the chunks overlap on). "" otherwise."""
         tail = hit.text.rstrip()
-        if hit.seq is None or not tail or tail[-1] in ".;:?!)|":
+        if hit.seq is None or hit.document_id is None or not tail or tail[-1] in ".;:?!)|":
             return ""
-        nxt = self._neighbours(group_id).get((hit.file_name, hit.seq + 1))
+        corpus = self._neighbours(group_id) if neighbours is None else neighbours
+        nxt = corpus.get((hit.document_id, hit.seq + 1))
         if not nxt:
             return ""
         lines = [l for l in nxt.split("\n") if l.strip()]
@@ -286,9 +302,22 @@ class Pipeline:
         return ("\n" + out) if out else ""
 
     def _neighbours(self, group_id: str) -> dict:
-        if group_id not in self._next:
-            self._next[group_id] = {(c.file_name, c.seq): c.text for c in self.chunks(group_id) if c.seq is not None}
-        return self._next[group_id]
+        if self._next is not None and group_id in self._next:
+            return self._next[group_id]
+        neighbours, ambiguous = {}, set()
+        for c in self.chunks(group_id):
+            if c.seq is None or c.document_id is None:
+                continue
+            key = (c.document_id, c.seq)
+            if key in neighbours:
+                ambiguous.add(c.document_id)
+            neighbours[key] = c.text
+        # Pre-ID uploads can have identical names and timestamps. Their duplicate
+        # sequence numbers make continuations ambiguous, so omit the whole group.
+        neighbours = {key: text for key, text in neighbours.items() if key[0] not in ambiguous}
+        if self._next is not None:
+            self._next[group_id] = neighbours
+        return neighbours
 
     # ---------------------------------------------------------------- retrieval
     def chunks(self, group_id: str) -> list:
@@ -296,39 +325,41 @@ class Pipeline:
 
         b = self.backend
         out, offset = [], None
-        if not b._collection_exists():
-            return out
-        while True:
-            pts, offset = b.get_client().scroll(b.COLLECTION, scroll_filter=b._group_filter(group_id),
-                                                with_payload=True, limit=256, offset=offset)
-            for pt in pts:
-                node = metadata_dict_to_node(pt.payload)
-                p = pt.payload
-                out.append(Hit(str(pt.id), node.get_content(), p.get("file_name", ""), p.get("page_label"),
-                               p.get("section", ""), p.get("kind", "text"), seq=p.get("seq")))
-            if offset is None:
+        with b.STORAGE_LOCK:
+            if not b._collection_exists():
                 return out
+            while True:
+                pts, offset = b.get_client().scroll(b.COLLECTION, scroll_filter=b._group_filter(group_id),
+                                                    with_payload=True, limit=256, offset=offset)
+                for pt in pts:
+                    node = metadata_dict_to_node(pt.payload)
+                    p = pt.payload
+                    out.append(Hit(str(pt.id), node.get_content(), p.get("file_name", ""), p.get("page_label"),
+                                   p.get("section", ""), p.get("kind", "text"), seq=p.get("seq"),
+                                   document_id=b.document_identity(p, group_id)))
+                if offset is None:
+                    return out
 
     def _dense(self, query: str, group_id: str, k: int) -> list:
-        from llama_index.core.vector_stores.types import FilterOperator, MetadataFilter, MetadataFilters
-
         retriever = self.backend.get_index().as_retriever(
-            filters=MetadataFilters(filters=[MetadataFilter(key="group_id", value=group_id, operator=FilterOperator.EQ)]),
+            filters=self.backend.active_metadata_filters(group_id),
             similarity_top_k=k)
         hits = []
         for n in retriever.retrieve(query):
             m = n.node.metadata
             hits.append(Hit(n.node.node_id, n.node.get_content(), m.get("file_name", ""), m.get("page_label"),
                             m.get("section", ""), m.get("kind", "text"), dense=float(n.score or 0.0),
-                            score=float(n.score or 0.0), seq=m.get("seq")))
+                            score=float(n.score or 0.0), seq=m.get("seq"),
+                            document_id=self.backend.document_identity(m, group_id)))
         return hits
 
     def _lexical(self, query: str, group_id: str, k: int) -> list:
-        corpus = self._bm25.get(group_id)
+        corpus = self._bm25.get(group_id) if self._bm25 is not None else None
         if corpus is None:
             chunks = self.chunks(group_id)
             corpus = (chunks, BM25([c.text for c in chunks]))
-            self._bm25[group_id] = corpus
+            if self._bm25 is not None:
+                self._bm25[group_id] = corpus
         chunks, index = corpus
         scores = index.scores(query)
         order = sorted(range(len(chunks)), key=lambda i: -scores[i])[:k]
@@ -337,14 +368,16 @@ class Pipeline:
             if scores[i] <= 0:
                 break
             c = chunks[i]
-            out.append(Hit(c.id, c.text, c.file_name, c.page, c.section, c.kind, bm25=scores[i], seq=c.seq))
+            out.append(Hit(c.id, c.text, c.file_name, c.page, c.section, c.kind, bm25=scores[i], seq=c.seq,
+                           document_id=c.document_id))
         return out
 
     def retrieve(self, query: str, group_id: str, k: int = 10, route: Optional[Route] = None) -> list:
-        if self.cfg.retrieval == "dense":
-            return self._dense(query, group_id, k)
-        dense = self._dense(query, group_id, max(k, 20))
-        lexical = self._lexical(query, group_id, max(k, 20))
+        with self.backend.STORAGE_LOCK:
+            if self.cfg.retrieval == "dense":
+                return self._dense(query, group_id, k)
+            dense = self._dense(query, group_id, max(k, 20))
+            lexical = self._lexical(query, group_id, max(k, 20))
         wl = route.lexical_weight if (route and self.cfg.router) else 1.0
         fused = {}
         for rank, h in enumerate(dense):
@@ -366,7 +399,8 @@ class Pipeline:
         recent = history[-self.backend.HISTORY_TURNS * 2:]
         lines = [f"{m['role'].capitalize()}: {m['content'][:500]}" for m in recent]
         prompt = self.backend.CONDENSE_PROMPT.format(history="\n".join(lines), question=question)
-        out = llm.complete([{"role": "user", "content": prompt}], self.llm_model, max_tokens=600).text
+        out = llm.complete([{"role": "user", "content": prompt}], self.llm_model, max_tokens=600,
+                           allow_cache=self.cache_documents).text
         return out.strip() or question
 
     def select_context(self, hits: list, route: Route) -> list:
@@ -422,9 +456,12 @@ class Pipeline:
 
         data = self._generate_claims(standalone, context)
         timings["generation"] = round((time.perf_counter() - t) * 1000)
+        if data.get("answerable") is not True:
+            return finish(b.NOT_FOUND, True, "llm")
         claims = []
-        for c in data.get("claims") or []:
-            if not isinstance(c, dict) or not str(c.get("text", "")).strip():
+        raw_claims = data.get("claims")
+        for c in raw_claims[:4] if isinstance(raw_claims, list) else []:
+            if not isinstance(c, dict) or not isinstance(c.get("text"), str) or not c["text"].strip():
                 continue
             try:
                 idx = int(str(c.get("block", "")).strip("[] ")) - 1
@@ -447,21 +484,30 @@ class Pipeline:
             t = time.perf_counter()
             # a chunk can end mid-sentence ("... which shall include the extension, if any, granted"
             # | "to the said project ..., the same shall not be charged"): let the critic read on
-            critic_texts = [h.text + self._continuation(h, group_id) for h in context]
-            for c, v in zip(passed_checks, critic.review(standalone, passed_checks, critic_texts, cfg.critic)):
+            neighbours = self._neighbours(group_id) if any(h.seq is not None for h in context) else {}
+            critic_texts = [h.text + self._continuation(h, group_id, neighbours=neighbours) for h in context]
+            reviews = critic.review(standalone, passed_checks, critic_texts, cfg.critic,
+                                    allow_cache=self.cache_documents)
+            for i, c in enumerate(passed_checks):
+                v = reviews[i] if i < len(reviews) else None
                 verdicts[id(c)] = v
-                if v is not None and not (v["supported"] and v["relevant"]):
+                if v is None:
+                    c.verified = False
+                    c.reason = "critic unavailable: claim could not be checked"
+                elif not (v["supported"] and v["relevant"]):
                     c.verified = False
                     c.reason = "critic: " + (v["reason"] or ("not supported by the passage" if not v["supported"]
                                                              else "does not answer the question"))
             timings["critic"] = round((time.perf_counter() - t) * 1000)
 
-        res.claims = [{"text": c.text, "block": (c.chunk + 1) if c.chunk is not None else None, "quote": c.quote,
+        res.claims = [{"text": c.text, "block": None,
+                       "context_block": (c.chunk + 1) if c.chunk is not None and 0 <= c.chunk < len(context) else None,
+                       "quote": c.quote,
                        "calc": c.calc, "verified": c.verified, "reason": c.reason,
                        "critic": ("unavailable" if verdicts.get(id(c), 0) is None else
                                   "checked" if id(c) in verdicts else "not run")} for c in claims]
         kept = [c for c in claims if c.verified]
-        answerable = bool(data.get("answerable", bool(claims)))
+        answerable = data.get("answerable") is True
         res.features.update({
             "critic_rejected": sum(c.reason.startswith("critic:") for c in claims),
             "answerable": float(answerable),
@@ -474,6 +520,8 @@ class Pipeline:
         if not answerable or not claims:
             return finish(b.NOT_FOUND, True, "llm")
         if not kept:
+            if any(c.reason.startswith("critic unavailable:") for c in claims):
+                return finish(b.NOT_FOUND, True, "critic_unavailable")
             critic_removed = any(c.reason.startswith("critic:") for c in claims)
             return finish(b.NOT_FOUND, True, "critic" if critic_removed else "unverified")
 
@@ -489,20 +537,26 @@ class Pipeline:
         if threshold is not None and res.confidence < threshold:
             return finish(b.NOT_FOUND, True, "low_confidence")
         res.sources = [self._source(context[i]) for i in order]
+        for record, claim in zip(res.claims, claims):
+            if claim.verified:
+                record["block"] = order.index(claim.chunk) + 1
         return finish(answer, False)
 
     # ---------------------------------------------------------------- generation helpers
     def _generate_text(self, question: str, context: list) -> str:
         blocks = "\n\n".join(f"file_name: {h.file_name}\npage_label: {h.page}\n\n{h.text}" for h in context)
         prompt = self.backend.QA_PROMPT.format(context_str=blocks, query_str=question)
-        return llm.complete([{"role": "user", "content": prompt}], self.llm_model, max_tokens=1500).text.strip()
+        return llm.complete([{"role": "user", "content": prompt}], self.llm_model, max_tokens=1500,
+                            allow_cache=self.cache_documents).text.strip()
 
     def _generate_claims(self, question: str, context: list) -> dict:
         blocks = "\n\n".join(f"[{i}] ({h.file_name}, page {h.page})\n{h.text}" for i, h in enumerate(context, 1))
         prompt = CLAIMS_PROMPT.format(blocks=blocks, question=question)
-        out = llm.complete([{"role": "user", "content": prompt}], self.llm_model, json_mode=True, max_tokens=1800)
+        out = llm.complete([{"role": "user", "content": prompt}], self.llm_model, json_mode=True, max_tokens=1800,
+                           allow_cache=self.cache_documents)
         return _parse_json(out.text)
 
     def _source(self, h: Hit):
         return self.backend.Source(file_name=h.file_name, page=h.page,
-                                   score=round(float(h.dense if h.dense is not None else h.score), 3), text=h.text)
+                                   score=round(float(h.dense if h.dense is not None else h.score), 3), text=h.text,
+                                   document_id=h.document_id)

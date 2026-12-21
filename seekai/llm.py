@@ -42,7 +42,8 @@ def _cache_path(payload: dict) -> str:
 
 
 def complete(messages: list, model: str, *, json_mode: bool = False, max_tokens: int = 1200,
-             temperature: float = 0.0, reasoning_effort: str = "low", timeout: float = 60.0) -> Completion:
+             temperature: float = 0.0, reasoning_effort: str = "low", timeout: float = 60.0,
+             allow_cache: bool = False) -> Completion:
     payload = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
     if model.startswith("openai/gpt-oss"):
         payload["reasoning_effort"] = reasoning_effort
@@ -51,7 +52,7 @@ def complete(messages: list, model: str, *, json_mode: bool = False, max_tokens:
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
 
-    use_cache = os.getenv("SEEKAI_LLM_CACHE") == "1"
+    use_cache = allow_cache and os.getenv("SEEKAI_LLM_CACHE") == "1"
     path = _cache_path(payload)
     if use_cache and os.path.exists(path):
         with open(path, encoding="utf-8") as f:

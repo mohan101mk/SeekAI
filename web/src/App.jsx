@@ -4,23 +4,28 @@ import {
   SUPPORTED,
   createSession,
   deleteSession,
+  getHealth,
+  listDocuments,
   streamQuery,
   uploadDocument,
 } from "./api";
 import { Icon } from "./icons";
 import Markdown from "./Markdown";
+import { reconcileDocuments } from "./documents";
 
 const STORE_KEY = "seekai.session.v1";
-const CUTOFF = "0.40";
+const RETENTION_MS = 24 * 60 * 60 * 1000;
+const expiresAt = (doc) => doc.uploaded_at ? doc.uploaded_at * 1000 + RETENTION_MS : Infinity;
 
 // Why a v2 answer was withheld (backend refusal_reason).
 const REFUSAL_WHY = {
-  gate: `No passage scored above ${CUTOFF} for this question, so the model was not called.`,
-  cutoff: `No passage scored above ${CUTOFF} for this question, so the model was not called.`,
+  gate: "No passage met the configured similarity cut-off, so answer generation was skipped.",
+  cutoff: "No passage met the configured similarity cut-off, so answer generation was skipped.",
   llm: "The model read the closest passages and found no answer in them, so SeekAI declined instead of guessing.",
   unverified: "The model drafted an answer, but none of its claims could be matched to the quoted source text, so SeekAI withheld it.",
   critic: "A second model read the cited passages and found they don’t support the drafted answer, so SeekAI withheld it.",
-  low_confidence: "Some claims checked out, but confidence was below the calibrated threshold, so SeekAI declined rather than risk a wrong answer.",
+  critic_unavailable: "The second-stage claim check was unavailable, so SeekAI withheld the unconfirmed answer. Try again shortly.",
+  low_confidence: "Some claims checked out, but the confidence score was below the threshold, so SeekAI declined the answer.",
 };
 const SAMPLE = { url: "/sample/northwind-handbook.md", name: "northwind-handbook.md" };
 const SAMPLE_QUESTIONS = [
@@ -33,7 +38,10 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() +
 
 function load() {
   try {
-    return JSON.parse(sessionStorage.getItem(STORE_KEY)) || {};
+    const state = JSON.parse(sessionStorage.getItem(STORE_KEY)) || {};
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(state.sessionId || "")) return {};
+    const docs = (state.docs || []).filter((doc) => expiresAt(doc) > Date.now());
+    return {...state, docs, turns: docs.length === (state.docs || []).length ? state.turns : []};
   } catch {
     return {};
   }
@@ -90,8 +98,16 @@ const words = (s) => (s.toLowerCase().match(/[a-z0-9₹$%,.]+/g) || []).map((w) 
  */
 const MIN_OVERLAP = 2; // shared content words before a sentence counts as "closest"
 
-function bestPassage(text, query) {
+function bestPassage(text, query, quotes = []) {
   const clean = plain(text);
+  for (const quote of quotes) {
+    const pattern = plain(quote).split(/\s+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+    const match = pattern && new RegExp(pattern, "i").exec(clean);
+    if (match) {
+      return { before: clean.slice(0, match.index), hit: match[0], after: clean.slice(match.index + match[0].length),
+        matched: true, exactQuote: true };
+    }
+  }
   const sentences = clean.split(/(?<=[.!?])\s+|\n+/).filter((s) => s.trim().length > 12);
   if (!sentences.length) return { before: "", hit: clean, after: "", matched: false };
   const q = new Set(words(query));
@@ -180,7 +196,7 @@ function Passage({ passage, heading, full }) {
             `${before}${hit}${after}`
           )}
         </span>
-        {matched && <span className="label-note">Highlight: closest sentence by word overlap</span>}
+        {matched && <span className="label-note">{passage.exactQuote ? "Highlight: verified claim quote" : "Highlight: closest sentence by word overlap"}</span>}
       </>
     );
   // Collapsed: open on the closest sentence when there is one, unhighlighted.
@@ -188,13 +204,19 @@ function Passage({ passage, heading, full }) {
   return <span className="label-text">{shown}</span>;
 }
 
-function EvidenceLabels({ sources, query }) {
+function documentLabel(document, duplicates) {
+  return duplicates.has(document.file_name) && document.document_id
+    ? `${document.file_name} · ${document.document_id.slice(-6)}` : document.file_name;
+}
+
+function EvidenceLabels({ sources, query, claims = [], duplicates }) {
   const [focused, setFocused] = useState(null);
   const toggle = (i) => setFocused(focused === i ? null : i);
   return (
     <div className={`labels ${focused != null ? "is-dimmed" : ""}`} onKeyDown={(e) => e.key === "Escape" && setFocused(null)}>
       {sources.map((s, i) => {
-        const passage = bestPassage(s.text, query);
+        const quotes = claims.filter((c) => c.verified && c.context_block != null && c.block === i + 1 && c.quote).map((c) => c.quote);
+        const passage = bestPassage(s.text, quotes.length ? quotes.join(" ") : query, quotes);
         const section = sectionFor(s.text, passage.hit);
         const isFocused = focused === i;
         return (
@@ -209,7 +231,7 @@ function EvidenceLabels({ sources, query }) {
           >
             <button type="button" className="label-head" aria-expanded={isFocused} onClick={() => toggle(i)}>
               <span className="label-acc mono">
-                {String(i + 1).padStart(2, "0")} · {s.file_name}
+                {String(i + 1).padStart(2, "0")} · {documentLabel(s, duplicates)}
                 {s.page ? ` · p. ${s.page}` : ""}
               </span>
               <span className="label-title">{section || (s.page ? `Page ${s.page}` : "Passage")}</span>
@@ -288,11 +310,11 @@ function Verification({ claims, confidence, threshold }) {
 
 /* ------------------------------- Turn -------------------------------- */
 
-function Turn({ turn, isLatest, onToggleEvidence }) {
+function Turn({ turn, isLatest, onToggleEvidence, duplicates }) {
   const { question, answer, sources, timings, standalone, status, error, stopped, claims, confidence, threshold, refusalReason } = turn;
   const refused = (status === "done" || status === "streaming") && isRefusal(answer);
   const noDocs = isNoDocs(answer);
-  const modelCalled = timings?.first_token != null || timings?.generation != null;
+  const modelCalled = timings?.condense != null || timings?.generation != null || timings?.critic != null;
   const hasEvidence = sources?.length > 0 && status === "done" && !noDocs;
   const open = turn.evidenceOpen ?? (isLatest && !refused);
   const rewritten = standalone && standalone.trim().toLowerCase() !== question.trim().toLowerCase();
@@ -316,7 +338,7 @@ function Turn({ turn, isLatest, onToggleEvidence }) {
             : REFUSAL_WHY[refusalReason] ||
               (modelCalled
                 ? "The closest passages didn’t contain the answer, so SeekAI declined instead of guessing."
-                : `No passage scored above ${CUTOFF} for this question, so the model was not called.`)}
+                : "No passage met the configured similarity cut-off, so answer generation was skipped.")}
         </p>
       </>
     );
@@ -352,7 +374,7 @@ function Turn({ turn, isLatest, onToggleEvidence }) {
           <span className="timing mono">{timingLine(timings, modelCalled)}</span>
         </div>
       )}
-      {hasEvidence && open && <EvidenceLabels sources={sources} query={`${standalone || question} ${refused ? "" : answer}`} />}
+      {hasEvidence && open && <EvidenceLabels sources={sources} query={`${standalone || question} ${refused ? "" : answer}`} claims={claims || []} duplicates={duplicates} />}
     </article>
   );
 }
@@ -365,49 +387,103 @@ export default function App() {
   const [docs, setDocs] = useState(stored.docs || []);
   const [turns, setTurns] = useState((stored.turns || []).filter((t) => t.status === "done"));
   const [apiDown, setApiDown] = useState(false);
+  const [apiError, setApiError] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [apiInfo, setApiInfo] = useState(null);
   const [draft, setDraft] = useState("");
   const [dragOver, setDragOver] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [clearError, setClearError] = useState(null);
+  const [clearing, setClearing] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const fileInput = useRef(null);
   const feedRef = useRef(null);
   const textareaRef = useRef(null);
   const abortRef = useRef(null);
+  const uploadsRef = useRef(0);
+  const clearingRef = useRef(false);
+  const sessionRef = useRef(stored.sessionId || null);
+  const creatingRef = useRef(null);
+  const mutationRef = useRef(0);
+  const syncRef = useRef(0);
+  const docsRef = useRef(docs);
+  docsRef.current = docs;
 
   const readyDocs = docs.filter((d) => d.status === "ready");
-  const indexing = docs.some((d) => d.status === "indexing");
+  const indexing = uploading || docs.some((d) => d.status === "indexing");
   const maxChunks = Math.max(1, ...readyDocs.map((d) => d.chunks || 0));
   const totalChunks = readyDocs.reduce((n, d) => n + (d.chunks || 0), 0);
   const hasSample = readyDocs.some((d) => d.file_name === SAMPLE.name);
+  const duplicateNames = new Set(readyDocs.filter((d, i) => readyDocs.some((other, j) => i !== j && other.file_name === d.file_name)).map((d) => d.file_name));
 
   useEffect(() => {
     save({ sessionId, docs: docs.filter((d) => d.status === "ready"), turns: turns.filter((t) => t.status === "done") });
   }, [sessionId, docs, turns]);
 
+  // Source passages in saved chat turns expire with the documents they may reference.
+  useEffect(() => {
+    const next = Math.min(...docs.filter((d) => d.status === "ready").map(expiresAt));
+    if (!Number.isFinite(next)) return;
+    const timer = setTimeout(() => {
+      mutationRef.current += 1;
+      abortRef.current?.abort();
+      setDocs((current) => current.filter((d) => expiresAt(d) > Date.now()));
+      setTurns([]);
+    }, Math.max(0, next - Date.now()));
+    return () => clearTimeout(timer);
+  }, [docs]);
+
   const ensureSession = useCallback(async () => {
-    if (sessionId) return sessionId;
-    const id = await createSession();
-    setSessionId(id);
-    return id;
-  }, [sessionId]);
+    if (sessionRef.current) return sessionRef.current;
+    if (!creatingRef.current) {
+      creatingRef.current = createSession().then((id) => {
+        sessionRef.current = id;
+        setSessionId(id);
+        return id;
+      }).finally(() => { creatingRef.current = null; });
+    }
+    return creatingRef.current;
+  }, []);
 
   const checkApi = useCallback(async () => {
+    if (uploadsRef.current || clearingRef.current) return;
+    const check = ++syncRef.current;
+    const mutation = mutationRef.current;
     try {
-      const res = await fetch("/api/health");
-      if (!res.ok) throw new Error();
-      setApiInfo(await res.json());
+      const info = await getHealth();
+      const sid = await ensureSession();
+      const active = await listDocuments(sid);
+      if (check !== syncRef.current || mutation !== mutationRef.current || sid !== sessionRef.current) return;
+      const reconciled = reconcileDocuments(docsRef.current, active);
+      setDocs(reconciled.docs);
+      if (reconciled.removed || !active.length) {
+        abortRef.current?.abort();
+        setTurns([]);
+      }
+      setApiInfo(info);
       setApiDown(false);
-      await ensureSession();
-    } catch {
+      setApiError(null);
+      setSessionReady(true);
+    } catch (error) {
+      if (check !== syncRef.current || mutation !== mutationRef.current) return;
       setApiDown(true);
+      setApiError(error.message);
+      setSessionReady(false);
     }
   }, [ensureSession]);
 
   useEffect(() => {
     checkApi();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    const timer = setInterval(checkApi, 60_000);
+    window.addEventListener("focus", checkApi);
+    return () => {
+      syncRef.current += 1;
+      clearInterval(timer);
+      window.removeEventListener("focus", checkApi);
+    };
+  }, [checkApi, sessionId, uploading, clearing]);
 
   // Follow new content (a new question, streaming tokens, labels arriving) unless the
   // reader scrolled up. Opening or closing evidence on a finished turn never scrolls.
@@ -440,36 +516,41 @@ export default function App() {
 
   async function addFiles(fileList) {
     const files = Array.from(fileList || []);
-    if (!files.length) return;
-    let sid;
+    if (!files.length || clearingRef.current || !sessionReady) return;
+    mutationRef.current += 1;
+    uploadsRef.current += 1;
+    setUploading(true);
     try {
-      sid = await ensureSession();
-      setApiDown(false);
-    } catch {
+      const sid = await ensureSession();
+      for (const file of files) {
+        const id = uid();
+        const ext = `.${file.name.split(".").pop().toLowerCase()}`;
+        const base = { id, file_name: file.name, size: file.size };
+        if (!SUPPORTED.includes(ext)) {
+          setDocs((ds) => [...ds, { ...base, status: "error", error: `${ext} files aren’t supported. Use PDF, DOCX, PPTX, CSV, MD, HTML, JSON or TXT.` }]);
+          continue;
+        }
+        if (file.size > MAX_FILE_MB * 1024 * 1024) {
+          const mb = (file.size / 1024 / 1024).toFixed(1);
+          setDocs((ds) => [...ds, { ...base, status: "error", error: `This file is ${mb} MB. The limit is ${MAX_FILE_MB} MB.` }]);
+          continue;
+        }
+        setDocs((ds) => [...ds, { ...base, status: "indexing" }]);
+        try {
+          const stats = await uploadDocument(sid, file);
+          patchDoc(id, { ...stats, status: "ready" });
+        } catch (e) {
+          patchDoc(id, { status: "error", error: e.message });
+        }
+      }
+    } catch (error) {
       setApiDown(true);
-      return;
-    }
-    for (const file of files) {
-      const id = uid();
-      const ext = `.${file.name.split(".").pop().toLowerCase()}`;
-      const base = { id, file_name: file.name, size: file.size };
-      if (docs.some((d) => d.status === "ready" && d.file_name === file.name && d.size === file.size)) continue;
-      if (!SUPPORTED.includes(ext)) {
-        setDocs((ds) => [...ds, { ...base, status: "error", error: `${ext} files aren’t supported. Use PDF, DOCX, PPTX, CSV, MD, HTML, JSON or TXT.` }]);
-        continue;
-      }
-      if (file.size > MAX_FILE_MB * 1024 * 1024) {
-        const mb = (file.size / 1024 / 1024).toFixed(1);
-        setDocs((ds) => [...ds, { ...base, status: "error", error: `This file is ${mb} MB. The limit is ${MAX_FILE_MB} MB.` }]);
-        continue;
-      }
-      setDocs((ds) => [...ds, { ...base, status: "indexing" }]);
-      try {
-        const stats = await uploadDocument(sid, file);
-        patchDoc(id, { ...stats, status: "ready" });
-      } catch (e) {
-        patchDoc(id, { status: "error", error: e.message });
-      }
+      setApiError(error.message);
+      setSessionReady(false);
+    } finally {
+      mutationRef.current += 1;
+      uploadsRef.current -= 1;
+      setUploading(uploadsRef.current > 0);
     }
   }
 
@@ -484,34 +565,45 @@ export default function App() {
   }
 
   async function clearAll() {
-    setConfirmClear(false);
+    if (uploadsRef.current || clearingRef.current) return;
+    mutationRef.current += 1;
+    clearingRef.current = true;
+    setClearing(true);
+    setClearError(null);
     abortRef.current?.abort();
-    if (sessionId) {
-      try {
-        await deleteSession(sessionId);
-      } catch {
-        /* the janitor removes it within 24 h anyway */
-      }
-    }
-    setDocs([]);
-    setTurns([]);
-    setSessionId(null);
     try {
-      setSessionId(await createSession());
-    } catch {
-      setApiDown(true);
+      if (sessionRef.current) await deleteSession(sessionRef.current);
+      setDocs([]);
+      setTurns([]);
+      sessionRef.current = null;
+      setSessionId(null);
+      setSessionReady(false);
+      setConfirmClear(false);
+      try {
+        await ensureSession();
+      } catch (error) {
+        setApiDown(true);
+        setApiError(error.message);
+      }
+    } catch (e) {
+      setClearError(e.message);
+    } finally {
+      mutationRef.current += 1;
+      clearingRef.current = false;
+      setClearing(false);
     }
   }
 
   async function ask(text) {
     const question = (text ?? draft).trim();
-    if (!question || busy || !readyDocs.length) return;
+    if (!question || busy || clearingRef.current || !sessionReady || !readyDocs.length) return;
     setDraft("");
     const history = turns
       .filter((t) => t.status === "done" && t.answer)
+      .slice(-3)
       .flatMap((t) => [
-        { role: "user", content: t.question },
-        { role: "assistant", content: t.answer },
+        { role: "user", content: t.question.slice(0, 500) },
+        { role: "assistant", content: t.answer.slice(0, 500) },
       ]);
     const id = uid();
     setTurns((ts) => [
@@ -555,7 +647,7 @@ export default function App() {
     addFiles(e.dataTransfer.files);
   };
 
-  const composerDisabled = !readyDocs.length || apiDown;
+  const composerDisabled = !readyDocs.length || apiDown || !sessionReady || clearing;
   const placeholder = apiDown
     ? "Start the API to ask"
     : readyDocs.length
@@ -588,7 +680,7 @@ export default function App() {
           onDrop={onDrop}
         >
           <p>Drop PDF, DOCX, PPTX, CSV, MD or TXT files here, up to {MAX_FILE_MB} MB each.</p>
-          <button type="button" className="btn btn-primary" onClick={() => fileInput.current?.click()} disabled={apiDown}>
+          <button type="button" className="btn btn-primary" onClick={() => fileInput.current?.click()} disabled={apiDown || clearing || !sessionReady}>
             <Icon name="upload" /> Upload documents
           </button>
           <input
@@ -619,7 +711,7 @@ export default function App() {
             <ul className="docs">
               {docs.map((d) => (
                 <li key={d.id} className={`doc is-${d.status}`}>
-                  <div className="doc-name">{d.file_name}</div>
+                  <div className="doc-name">{documentLabel(d, duplicateNames)}</div>
                   {d.status !== "error" && (
                     <div className="doc-bar" aria-hidden="true">
                       <i style={{ width: `${Math.max(4, ((d.chunks || 0) / maxChunks) * 100)}%` }} />
@@ -628,7 +720,7 @@ export default function App() {
                   {d.status === "ready" && (
                     <div className="doc-meta mono">
                       {d.pages > 1 ? `${d.pages} pages · ` : ""}
-                      {d.chunks} chunk{d.chunks === 1 ? "" : "s"} · indexed in {d.total_s} s
+                      {d.chunks} chunk{d.chunks === 1 ? "" : "s"}{d.total_s != null ? ` · indexed in ${d.total_s} s` : ""}
                     </div>
                   )}
                   {d.status === "indexing" && <div className="doc-meta">Parsing, chunking and embedding…</div>}
@@ -645,12 +737,13 @@ export default function App() {
             (confirmClear ? (
               <div className="confirm">
                 Delete all documents and answers?
-                <button type="button" className="danger" onClick={clearAll}>
-                  Delete
+                <button type="button" className="danger" onClick={clearAll} disabled={indexing || clearing}>
+                  {clearing ? "Deleting…" : "Delete"}
                 </button>
-                <button type="button" className="link-btn" onClick={() => setConfirmClear(false)}>
+                <button type="button" className="link-btn" onClick={() => { setConfirmClear(false); setClearError(null); }} disabled={clearing}>
                   Cancel
                 </button>
+                {clearError && <p className="doc-error" role="alert">Deletion failed. {clearError}</p>}
               </div>
             ) : (
               <button type="button" className="link-btn" onClick={() => setConfirmClear(true)}>
@@ -666,9 +759,7 @@ export default function App() {
           {sessionId && (
             <span className="mono">
               session {sessionId.slice(0, 8)}
-              {apiInfo?.pipeline === "v2"
-                ? ` · ${apiInfo.retrieval} · top-${apiInfo.top_k}${apiInfo.verify ? " · claims checked" : ""}`
-                : ` · top-3 · cut-off ${CUTOFF}`}
+              {apiInfo && ` · ${apiInfo.retrieval} · top-${apiInfo.top_k}${Number.isFinite(apiInfo.similarity_cutoff) ? ` · cut-off ${apiInfo.similarity_cutoff.toFixed(2)}` : ""}${apiInfo.verify ? " · claims checked" : ""}`}
             </span>
           )}
         </header>
@@ -677,7 +768,7 @@ export default function App() {
           <div className="banner" role="alert">
             <Icon name="alert" />
             <div>
-              SeekAI can’t reach its API. In the project folder run <code>venv/bin/python -m uvicorn api:app --port 8000</code>, then{" "}
+              {apiError || "SeekAI can’t reach its API."} {" "}
               <button type="button" className="link-btn" style={{ color: "inherit" }} onClick={checkApi}>
                 try again
               </button>
@@ -704,7 +795,7 @@ export default function App() {
                       A short, fictional handbook covering leave, expenses, security and reviews. Use it to try a fact lookup, a follow-up
                       question and one SeekAI should decline.
                     </span>
-                    <button type="button" className="btn btn-ghost" onClick={loadSample} disabled={apiDown || indexing}>
+                    <button type="button" className="btn btn-ghost" onClick={loadSample} disabled={apiDown || indexing || !sessionReady}>
                       <Icon name="book" /> Load the sample handbook
                     </button>
                   </div>
@@ -731,6 +822,7 @@ export default function App() {
                   key={t.id}
                   turn={t}
                   isLatest={i === turns.length - 1}
+                  duplicates={duplicateNames}
                   onToggleEvidence={(id, open) => patchTurn(id, { evidenceOpen: open })}
                 />
               ))

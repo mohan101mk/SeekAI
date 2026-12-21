@@ -25,6 +25,15 @@ def test_contains_never_fuzzes_numbers_or_ordinals():
                         "within 30 days after obtaining the occupancy certificate")
 
 
+def test_contains_rejects_numeric_and_word_fragments():
+    assert not contains("The employee receives 150 days per calendar year.",
+                        "The employee receives 50 days per calendar year.")
+    assert not contains("The employee is unpaid.", "paid")
+    assert not contains("The balance is 10.5 dollars.", "The balance is 10")
+    assert not contains("The balance is -10 dollars per person.", "10 dollars per person")
+    assert numbers_in("The balance is -10 dollars.") == [-10.0]
+
+
 def test_contains_rejects_text_without_word_boundaries():
     assert not contains("Providedthatdifferentdatesmaybeappointedfordifferentprovisions",
                         "Provided that different dates may be appointed")

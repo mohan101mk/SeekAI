@@ -1,5 +1,5 @@
 -r requirements.txt
 -r requirements-ocr.txt
-pytest
-scikit-learn
-numpy
+pytest==9.2.0
+scikit-learn==1.9.0
+numpy==2.5.5
